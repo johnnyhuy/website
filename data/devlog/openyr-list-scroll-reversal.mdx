@@ -1,0 +1,47 @@
+---
+title: 'OpenYR Menu Lists Respond to the First Scroll Back'
+summary: |
+  At the end of an OpenYR menu list, half a row of outward scroll could swallow the next full step back inward. Clamping the accumulated motion before extracting whole rows fixes the reversal.
+date: '2026-12-01T09:30:53+11:00'
+tags:
+  - OpenYR
+  - Input Handling
+  - Regression Testing
+draft: false
+icon: Bug
+---
+
+I was working on input handling in [OpenYR](https://github.com/johnnyhuy/openyr)
+when a regression test exposed a dead step at the top of the map chooser.
+The list started on Map 0. After a synthetic 25-pixel scroll outward, one full
+line back inward should have brought Map 1 to the top. The list stayed on Map 0.[^proof]
+
+<Image
+  src="/images/devlog/openyr-list-scroll-reversal.webp"
+  alt="Two test captures after the same inward scroll. The old map list starts at Map 0, and the fixed list starts at Map 1."
+  width={456}
+  height={119}
+/>
+
+_Headless OpenYR test frames with synthetic map names and wheel inputs. Before
+the fix on the left, after the fix on the right. Map 0 stays selected in both._
+
+The menu converts 50 pixels of wheel motion to one row and carries fractional
+rows between events. At the top, the old handler banked the outward half-row
+because it did not yet have a whole row to clamp. The next inward event added
+one row to that remainder, leaving half a row. Truncating to whole rows
+produced zero.[^change]
+
+The handler now clamps the accumulated motion to the rows available in each
+direction before it takes the whole part. At the first row, outward motion
+adds nothing to the remainder, so the first full inward step moves the list.
+The regression covers both ends of Choose Map, Save, Load and Delete. It also
+checks packets that arrive at the endpoint with a fraction left over and
+verifies the selection stays put.[^change]
+
+The focused regression and hosted checks passed. The inputs were synthetic.
+Physical trackpad behaviour and parity with the original game remain open.
+
+[^proof]: [Paired compositor frames and row receipts](https://github.com/johnnyhuy/openyr/tree/e2b8dc1762c5649a83a46d13f352e12b2a7ea229/proof/menu-list-reversal).
+
+[^change]: [OpenYR's endpoint clamp, regression tests and CI](https://github.com/johnnyhuy/openyr/pull/493).
