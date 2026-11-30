@@ -1,0 +1,50 @@
+---
+title: 'Recovering Pidex Context When a Session Archive Is Missing'
+summary: |
+  Pidex can copy or export the transcript still visible after Pi exits. The Markdown records what the window retained and gives a new session context to work from when the saved archive is unavailable.
+date: '2026-11-30T06:38:37+11:00'
+tags:
+  - Pidex
+  - Session Recovery
+  - Electron
+draft: false
+icon: FileText
+---
+
+I was working on session recovery in [Pidex](https://github.com/echohello-dev/pidex)
+when I hit a gap in the recovery flow. After Pi exits, Pidex keeps the conversation
+visible in the tab. Resuming or forking needs the original archive and a
+validated point in its history. If Pi never supplied an archive or that file has
+gone missing, there can still be enough in the tab to brief a new session.[^preview]
+
+I added **Copy context** and **Export** to the exited tab. Both produce Markdown
+from the messages, thinking and tool input and output the window still holds.
+The file identifies itself as a potentially incomplete snapshot. It leaves the
+unsent draft in the composer and tells the next session to check tool output and
+workspace changes before retrying unfinished work.[^export]
+
+<Image
+  src="/images/devlog/pidex-exited-session-export.webp"
+  alt="Exited Pidex tab with a missing archive warning, Copy context and Export buttons, and an unsent draft"
+  width={685}
+  height={504}
+/>
+
+_Cropped from an Electron test with a simulated Pi session. The saved archive is
+missing, the clipboard confirms the copy, and the fixture draft remains visible._
+
+The Electron test deletes the exact archive and leaves an unrelated archive
+available. It compares the clipboard and downloaded Markdown, checks that the
+draft and unrelated history stay out of both, and verifies that copying and
+exporting make no session RPCs. An integration test covers the case where Pi
+never supplies an archive path.[^tests]
+
+The window only holds this copy until it closes. If I need the same session and
+its history, I still need to preview and validate the saved archive. The export
+gives me a way to keep working from the transcript I can see.
+
+[^preview]: [Pidex's saved-session preview and recovery change](https://github.com/echohello-dev/pidex/pull/91).
+
+[^export]: [Pidex's retained context export change](https://github.com/echohello-dev/pidex/pull/93).
+
+[^tests]: [Electron regression test for the missing-archive case](https://github.com/echohello-dev/pidex/blob/600a955781f183360297075df8798c5e15ec59d3/tests/e2e/session-activity.test.ts) and [passing Electron CI run](https://github.com/echohello-dev/pidex/actions/runs/46302082605).
