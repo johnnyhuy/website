@@ -1,0 +1,23 @@
+---
+title: 'Checking BetterFit’s Swift package boundaries in CI'
+summary: 'The iOS app, watchOS app and health-summary command share one Swift library. CI checks the app dependencies and source imports against that design.'
+date: '2026-11-30T18:27:47+11:00'
+tags: ['BetterFit', 'Swift', 'CI']
+draft: false
+icon: Package
+---
+
+Adding the `health-summary` command to BetterFit gave the training report a third caller alongside the iOS and watchOS apps. The command reads a file, passes its contents to the library and handles exit codes. The library owns the report and its text, CSV and JSON output. Both apps declare a dependency on that same library product. I wanted the next command to fit this layout without anyone having to remember a list of target names in review. [Package boundary decision](https://github.com/echohello-dev/betterfit/pull/112)
+
+```mermaid
+flowchart LR
+  accTitle: BetterFit package dependencies
+  accDescr: The iOS app, watchOS app and health-summary command each depend on the BetterFit library.
+  IOS["iOS app"] --> LIB["BetterFit<br/>library"]
+  WATCH["watchOS app"] --> LIB
+  CLI["health-summary"] --> LIB
+```
+
+The CI check reads two inputs we already have. `xcodegen dump` gives it the resolved project spec so it can check each app's declared dependencies. `swift package dump-package` gives it the executable target names, including any added later. The script uses those names to flag command imports in app sources and checks the library for imports such as `SwiftUI` and `WatchKit`. It runs before the iOS build and can report the Swift file and line for a forbidden import. [Boundary check and fixtures](https://github.com/echohello-dev/betterfit/pull/114)
+
+One fixture adds a fake future command to the manifest and verifies that importing it from watchOS fails the check. Another puts a UI import behind `#if canImport` in the library. That import still crosses the boundary, even when a build on another platform would skip it. The check passed locally and in the [iOS CI job](https://github.com/echohello-dev/betterfit/actions/runs/46373943519/job/141696974440). The source check covers a defined set of modules. Removing the iOS app's direct `Auth` import is a separate [open task](https://github.com/echohello-dev/betterfit/issues/109).
