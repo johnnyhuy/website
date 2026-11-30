@@ -76,3 +76,6 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-11-30 | Work note | Added a BetterFit entry on checking Swift package product dependencies and source imports in CI. | betterfit-swift-package-boundaries |
 | 2026-11-30 | Work note | Added a Pidex entry on restoring jsdom storage when Node's accessor shadows it in Vitest. | pidex-vitest-jsdom-storage |
 | 2026-11-30 | Work note | Added an OpenYR entry on validating the configured retail game install in renderer and menu compositor tests. | openyr-retail-test-fixtures |
+| 2026-11-30 | Work note | Added an OpenYR entry on testing and preserving the order of voice announcements across mixer frames. | openyr-eva-announcement-order |
+| 2026-12-01 | Work note | Added an OpenYR entry on falling back to built-in audio when a loose override decodes outside the playback limits. | openyr-playable-audio-fallback |
+| 2026-12-01 | Work note | Added a Hoist entry on reporting local OAuth expiry in the desktop and CLI, with a cropped desktop fixture screenshot. | hoist-oauth-session-expiry |
