@@ -1,0 +1,39 @@
+---
+title: 'Does the Regression Test Fail Without the Fix?'
+summary: |
+  Lauren Tan's talk on software factories led me to two checks from Microsoft's Copilot Cowork work. One proves a test catches a defect. The other checks that a rewrite preserves behaviour.
+date: '2026-11-30T11:55:32+11:00'
+tags:
+  - Software Factories
+  - Testing
+  - CI
+draft: false
+icon: Workflow
+---
+
+I was taking notes on [Lauren Tan's talk about Grok Bot](https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine)
+and wanted to know what made a software factory's verification convincing.
+Tan described giving agents a feature map and tools to exercise the running
+app. That gets the agent to the behaviour a person asked about. I wanted to
+know how you'd tell whether the check actually depended on the fix.
+
+Microsoft's Copilot Cowork team described a test for that. Before opening a
+bug-fix PR, its harness takes out the fix and reruns the new tests. If the
+regression test still passes, it can't show that the change fixed the
+problem. I'd want to see the same test fail on the intended assertion with
+the fix removed and pass with it restored.[^cowork]
+
+The same team used a different check for its Python-to-Rust runtime port.
+It recorded the old runtime's behaviour as fixtures and replayed them
+against the new implementation. One test asserts it loaded all 48 cases
+before comparing results. A loop over zero cases would pass too. Even with
+that check, the first Rust version missed an event-ordering behaviour the
+team hadn't recorded in the fixtures.[^cowork]
+
+For a bug fix, I'd ask to see the failing assertion before the patch. For a
+port, I'd ask which old behaviours were replayed and where the new
+implementation can intentionally differ. The open question for my own
+evaluation is which cases to hold back so the replay also tests behaviour
+the agent hasn't already seen.
+
+[^cowork]: [Microsoft's account of the Copilot Cowork maintenance harness and runtime migration](https://commandline.microsoft.com/how-we-built-copilot-cowork-python-to-rust-migration/).
