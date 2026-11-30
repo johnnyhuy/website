@@ -75,3 +75,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-11-30 | Research note | Added a note on checking that a regression test fails without the fix and that a migration replay exercises the intended cases. | software-factory-regression-proof |
 | 2026-11-30 | Work note | Added a BetterFit entry on checking Swift package product dependencies and source imports in CI. | betterfit-swift-package-boundaries |
 | 2026-11-30 | Work note | Added a Pidex entry on restoring jsdom storage when Node's accessor shadows it in Vitest. | pidex-vitest-jsdom-storage |
+| 2026-11-30 | Work note | Added an OpenYR entry on validating the configured retail game install in renderer and menu compositor tests. | openyr-retail-test-fixtures |
