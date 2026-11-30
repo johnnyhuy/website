@@ -1,0 +1,49 @@
+---
+title: 'How Hoist Picks AWS Credentials for Bedrock'
+summary: |
+  Hoist's Bedrock probe now reads the selected shared AWS profile. Regression tests check that the access key, secret and optional session token come from one source.
+date: '2026-11-30T10:48:37+11:00'
+tags:
+  - Hoist
+  - AWS
+  - Bedrock
+draft: false
+icon: Terminal
+---
+
+While working on [Hoist](https://github.com/echohello-dev/hoist), I wanted its
+Bedrock credential check to work with a named AWS profile. The probe could use
+credentials passed to it or read a key pair from the environment. With the key
+pair only in the shared credentials file, it returned `NoCredentialProviders`.
+The [CLI](https://github.com/echohello-dev/hoist/pull/58) and
+[desktop app](https://github.com/echohello-dev/hoist/pull/59) now also look in
+the profile selected by `AWS_PROFILE`.
+
+The case worth testing was a partial environment. If it contains an access key
+and a session token but no secret key, the CLI skips that source and uses the
+complete set from the file. The token stays with the key pair it came from.
+The regression test gives the probe a token in the environment and a key pair
+in the file, then checks that the request uses the file's key and carries no
+session token. It uses a local HTTP fixture and dummy credentials.
+
+```mermaid
+flowchart TD
+    accTitle: Credential order in Hoist's CLI probe
+    accDescr: The probe uses the first available source. An incomplete environment falls through to the selected AWS profile. Each source supplies its own key pair and optional token.
+    A[Supplied credentials] -->|Absent| E[Complete environment pair]
+    E -->|Absent| P[Selected credentials profile]
+    P -->|No complete pair| X[Report missing credentials]
+```
+
+Region follows its own lookup. The CLI uses a supplied region, then
+`AWS_REGION` or `AWS_DEFAULT_REGION`, then the selected profile's region in
+the shared config file, and finally `us-east-1`. For a named profile, the
+same name has two spellings on disk. `[team-dev]` belongs in
+`~/.aws/credentials` and `[profile team-dev]` belongs in
+`~/.aws/config`.[^format]
+
+Both changes merged with the app and CLI checks passing. This covers key pairs
+already present in the environment or shared credentials file. SSO login and
+role assumption are outside this change.
+
+[^format]: [AWS shared config and credentials file format](https://docs.aws.amazon.com/sdkref/latest/guide/file-format.html).
