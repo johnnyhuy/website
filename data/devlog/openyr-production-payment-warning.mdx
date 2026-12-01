@@ -1,0 +1,29 @@
+---
+title: 'OpenYR Warns When a Factory Misses a Payment'
+summary: 'A factory can run short with credits still in the bank. OpenYR now cues EVA from the failed production payment.'
+date: '2026-12-02T02:55:12+11:00'
+tags: ['OpenYR', 'Audio', 'Testing']
+draft: false
+icon: Bug
+---
+
+I was checking the insufficient-funds announcement in OpenYR and found that the audio code watched
+for a zero balance with something in the build queue. That made EVA speak while a build was on hold
+or a finished structure was waiting to be placed. A factory with one credit left could miss a
+ten-credit instalment in silence.[^fix]
+
+I moved the decision to the production tick. When at least one of the player's factories fails to
+pay, the simulation emits one shortfall event for that tick. The audio code announces the start of
+the stall and keeps the existing cooldown. On the next tick of the same stall, EVA stays quiet.
+
+I ran the same retail-map fixture against both versions and compared the offline audio cue logs.
+The construction-complete cue still landed at tick 133 in both runs.[^fix]
+
+| Tick | Production state             | Before | After |
+| ---- | ---------------------------- | ------ | ----- |
+| 2    | Held at zero credits         | Warn   | Quiet |
+| 63   | Missed a payment             | Quiet  | Warn  |
+| 133  | Complete, awaiting placement | Warn   | Quiet |
+| 198  | Missed a later payment       | Quiet  | Warn  |
+
+[^fix]: [OpenYR's merged fix, regression tests and cue trace](https://github.com/johnnyhuy/openyr/pull/523).

@@ -1,0 +1,22 @@
+---
+title: 'Checking What Wingman’s Run-All Task Actually Runs'
+summary: 'Both test commands passed on their own. A mise dry run showed the frontend suite was missing from the aggregate task.'
+date: '2026-12-02T05:21:08+11:00'
+tags: ['Wingman', 'Testing', 'Developer Tooling']
+draft: false
+icon: Wrench
+---
+
+While checking the local test commands in Wingman, I ran the backend and frontend suites
+individually. Both passed. `mise run --dry-run test` showed that the task labelled “Run all tests”
+scheduled the backend suite, the runtime suite and Helm validation. The frontend task was missing
+from its dependency list.[^fix]
+
+I added `test-frontend` to the aggregate task. The next dry run included `[test-frontend] $ bun run test`.
+I then ran `mise run test` and Bun reported 58 frontend tests passing alongside the backend and
+runtime suites and offline Helm validation.[^fix]
+
+The dry run answered which suites the command would start. The full run answered whether those
+suites passed. Checking both caught a gap that each suite's green result had hidden.
+
+[^fix]: [Wingman's task dependency change and before-and-after output](https://github.com/echohello-dev/wingman/pull/90).
