@@ -1,0 +1,30 @@
+---
+title: 'OpenYR’s Radar Can Outlast the World Viewport'
+summary: 'Forcing the window below the sidebar width exposed an unsigned subtraction in the radar outline. The radar can stay powered while its camera outline waits for world pixels.'
+date: '2026-12-01T13:31:09+11:00'
+tags: ['OpenYR', 'Rust', 'Rendering']
+draft: false
+icon: Bug
+---
+
+I forced OpenYR's window to 167 pixels wide, one pixel narrower than the 168-pixel sidebar. The
+radar compositor still tried to work out the camera outline by subtracting the sidebar width from
+the framebuffer width. In the debug build that unsigned subtraction panicked.
+
+The [fix](https://github.com/johnnyhuy/openyr/pull/501) checks for positive world width and
+framebuffer height before calculating and drawing the outline. The sidebar can still draw the
+powered radar where it fits. The outline returns when the world view has room again.
+
+The [Linux resize proof](https://github.com/johnnyhuy/openyr/tree/ae1a71da5b874ea0d87e0d90a66a572c496ea1be/proof/empty-world-radar)
+forced widths below the app's requested minimum. The white outline pixel count in the radar crop
+tracked the resize:
+
+| Framebuffer width | Outline pixels |
+| ----------------- | -------------- |
+| 640 px at launch  | 80             |
+| 167 px            | 0              |
+| 168 px            | 0              |
+| 640 px restored   | 80             |
+
+The two 640-pixel captures matched byte for byte. The compositor regression also checked that
+resizing preserved the saved-match bytes. Native macOS resize behaviour remains to be checked.

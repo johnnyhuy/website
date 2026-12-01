@@ -82,3 +82,6 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-01 | Work note | Added an OpenYR entry on discarding fractional menu overscroll at list endpoints, with paired headless test frames. | openyr-list-scroll-reversal |
 | 2026-12-01 | Work note | Added a BetterFit entry on matching the preceding calendar week across daylight saving and preserving recorded zero. | betterfit-calendar-week-duration |
 | 2026-12-01 | Work note | Added a Supaplane entry on awaiting daemon shutdown after a rejected WebSocket handshake in Bun CI. | supaplane-bun-websocket-shutdown |
+| 2026-12-01 | Work note | Added a BetterFit entry on preserving foreground poll results when iOS launch tests time out. | betterfit-foreground-launch-diagnostics |
+| 2026-12-01 | Work note | Added a Supaplane entry on measuring a lint exception and testing the warning it preserves. | supaplane-lint-number-exceptions |
+| 2026-12-01 | Work note | Added an OpenYR entry on drawing the radar camera outline only when the world viewport has room. | openyr-radar-empty-world-viewport |
