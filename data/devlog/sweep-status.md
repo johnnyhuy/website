@@ -89,3 +89,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-01 | Work note | Added an OpenYR entry on sharing the active loading cursor decision between the compositor and window. | openyr-loading-cursor-ownership |
 | 2026-12-01 | Work note | Added a Wingman entry on using the saved job’s Slack channel to diagnose weak retrieval. | wingman-retrieval-channel-context |
 | 2026-12-01 | Devlog publication | Added entries about BetterFit's DeviceKit launch order and OpenYR's damaged overlay fallback, with a synthetic render comparison. | betterfit-devicekit-launch-order, openyr-damaged-overlay-fallback |
+| 2026-12-02 | Devlog publication | Added entries on OpenYR retaining drag intent through a collapsed selection box and Wingman pinning the backend Python version for local installs. | openyr-collapsed-selection-drag, wingman-uv-python-pin |
