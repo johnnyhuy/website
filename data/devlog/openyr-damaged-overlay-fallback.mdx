@@ -1,0 +1,30 @@
+---
+title: 'OpenYR keeps an overlay when its damaged frame fails'
+summary: 'A damaged building sprite could pass metadata checks and still lose an attachment. OpenYR now falls back to the normal animation at its own phase.'
+date: '2026-12-01T19:44:04+11:00'
+tags: ['OpenYR', 'Rendering', 'Rust']
+draft: false
+icon: Blocks
+---
+
+I was working on OpenYR's building animations when I found a gap in the damaged-art fallback.
+The renderer could read an overlay's SHP frame table and pick a frame, then fail to decode the
+pixels. At that point it dropped the attachment, even when the normal art was available.
+
+I moved the fallback to the point where the renderer decodes the chosen frame. A working
+damaged frame still takes priority. If decoding fails, the renderer samples the normal clip at
+its own phase. A one-shot animation that has finished stays hidden. [Renderer change and regression test](https://github.com/johnnyhuy/openyr/pull/513)
+
+<Image
+  src="/images/devlog/openyr-overlay-fallback.webp"
+  alt="Three synthetic building renders show no overlay, a blue normal overlay used as fallback, and an orange damaged overlay on the next tick"
+  width={882}
+  height={230}
+/>
+
+_Headless renders from a synthetic fixture. At tick 1, adding normal art restores the blue
+attachment. At tick 2, the damaged frame decodes and displays orange._
+
+The regression started with a two-frame damaged sheet whose second frame could not decode.
+Before the fix, the test saw two layers where it expected five. After the fix, the building
+kept its body and bib and drew the normal active, production and one-shot attachments.

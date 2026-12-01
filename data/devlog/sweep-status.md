@@ -88,3 +88,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-01 | Work note | Added a BetterFit entry on integer formatting limits, weekly aggregate overflow and preserving measured zero. | betterfit-weekly-summary-overflow |
 | 2026-12-01 | Work note | Added an OpenYR entry on sharing the active loading cursor decision between the compositor and window. | openyr-loading-cursor-ownership |
 | 2026-12-01 | Work note | Added a Wingman entry on using the saved job’s Slack channel to diagnose weak retrieval. | wingman-retrieval-channel-context |
+| 2026-12-01 | Devlog publication | Added entries about BetterFit's DeviceKit launch order and OpenYR's damaged overlay fallback, with a synthetic render comparison. | betterfit-devicekit-launch-order, openyr-damaged-overlay-fallback |
