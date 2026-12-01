@@ -1,0 +1,19 @@
+---
+title: 'Who draws the pointer while OpenYR loads a match?'
+summary: 'Use the active screen’s cursor cache for both drawing the software pointer and deciding whether to hide the system pointer.'
+date: '2026-12-01T15:30:04+11:00'
+tags: ['OpenYR', 'Rust', 'Rendering']
+draft: false
+icon: Compass
+---
+
+While working on OpenYR's loading screen, I found a case where both pointers could disappear. The compositor looked for cursor art in the battle-loading cache. The window checked the front-menu or match cache to decide whether to hide the system pointer. If the previous screen had art and loading didn't, the window hid the system pointer and the compositor drew zero cursor pixels.
+
+I changed both paths to [select the cursor from the active screen](https://github.com/johnnyhuy/openyr/pull/505). For an in-bounds pointer in a focused loading window, the compositor test checks the two cache mismatches together.
+
+| Loading art | Previous screen art | Software pointer   | System pointer request |
+| ----------- | ------------------- | ------------------ | ---------------------- |
+| Missing     | Available           | No pixels          | Show                   |
+| Available   | Missing             | 100 fixture pixels | Hide                   |
+
+The test covers loading from both the front and pause menus at three window sizes. A [frame from a recorded Linux restart](https://github.com/johnnyhuy/openyr/blob/293b0ed351c45c2271efcbf8371619423669dec1/proof/loading-cursor-ownership/02-battle-loading-cursor.png) also shows the software pointer on the brief loading screen. The recording omits the system pointer, so the controlled test is where I verified the visibility request.
