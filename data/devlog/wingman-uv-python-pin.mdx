@@ -1,0 +1,31 @@
+---
+title: 'Wingman Pins the Python Version uv Uses Locally'
+summary: |
+  A fresh Wingman install picked Python 3.14 on Apple Silicon. Pinning the backend to 3.13 let uv install the existing ONNX Runtime wheel without changing the lockfile.
+date: '2026-12-02T01:26:34+11:00'
+tags:
+  - Wingman
+  - Python
+  - Dependency Management
+draft: false
+icon: Package
+---
+
+I was checking the local install for [Wingman](https://github.com/echohello-dev/wingman)
+when `mise run install-backend` failed on Apple Silicon. The task runs `uv sync`
+in `backend/`. On a fresh checkout, uv picked CPython 3.14.7. The locked
+`onnxruntime==1.23.2` had a macOS ARM64 wheel for CPython 3.13 and no matching
+wheel for the interpreter uv picked.[^change]
+
+The backend declared `requires-python = ">=3.13"`, so 3.14 met the project's
+version requirement. Mise and the backend image already used 3.13. I added
+`backend/.python-version` with `3.13` so uv requests that minor version when
+it runs in the backend directory.[^uv]
+
+The full install passed in a fresh source copy on CPython 3.13.13 without a
+`UV_PYTHON` override. The backend and frontend tests passed too. The dependency
+lockfile and the interpreter pin now cover two parts of the same install.
+
+[^change]: [Wingman's merged Python pin and install transcript](https://github.com/echohello-dev/wingman/pull/88).
+
+[^uv]: [uv's Python version files](https://docs.astral.sh/uv/concepts/python-versions/#python-version-files).

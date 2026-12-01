@@ -1,0 +1,41 @@
+---
+title: 'OpenYR Keeps a Selection Drag from Turning into a Click'
+summary: |
+  Dragging an OpenYR selection box back to its starting point could turn the release into a click order. Remembering that the press crossed the drag threshold keeps the existing selection and orders intact.
+date: '2026-12-01T23:30:08+11:00'
+tags:
+  - OpenYR
+  - Input Handling
+  - Regression Testing
+draft: false
+icon: Bug
+---
+
+I was working on unit selection in [OpenYR](https://github.com/johnnyhuy/openyr)
+when a regression test turned up a stray attack order. The test pressed over an
+enemy unit, dragged out a selection box, then came back to the starting point
+before releasing. The old handler looked at the release position and treated it
+as a fresh click.[^change]
+
+The fix remembers if the pointer ever moved more than six pixels along either
+axis during the press. That lets the release handler tell a collapsed drag from
+ordinary click jitter.
+
+```mermaid
+flowchart TD
+  press[Press over a unit] --> expand[Drag past six pixels]
+  expand --> returnToStart[Return to the start]
+  returnToStart --> release[Release and keep selection and orders]
+```
+
+A box that expands again before release still selects units. A fresh click
+within the tolerance still takes the click path. The regression checks both
+cases across three window sizes and compares the saved match bytes.[^change]
+
+The Linux window capture used scripted pointer input. The selection outline
+appeared during the drag. Releasing at the start showed no order notice. A fresh
+click at the same spot showed the order notice.[^capture]
+
+[^change]: [OpenYR's merged fix, regression test and CI](https://github.com/johnnyhuy/openyr/pull/519).
+
+[^capture]: [OpenYR frame after the collapsed drag](https://github.com/johnnyhuy/openyr/blob/cdd3a9c8bdf5f4f77fb7a88954342412d376cfd8/proof/collapsed-selection-box/03-box-returned-and-released.png) and [frame after a fresh click](https://github.com/johnnyhuy/openyr/blob/cdd3a9c8bdf5f4f77fb7a88954342412d376cfd8/proof/collapsed-selection-box/04-fresh-click.png).
