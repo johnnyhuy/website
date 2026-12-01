@@ -85,3 +85,6 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-01 | Work note | Added a BetterFit entry on preserving foreground poll results when iOS launch tests time out. | betterfit-foreground-launch-diagnostics |
 | 2026-12-01 | Work note | Added a Supaplane entry on measuring a lint exception and testing the warning it preserves. | supaplane-lint-number-exceptions |
 | 2026-12-01 | Work note | Added an OpenYR entry on drawing the radar camera outline only when the world viewport has room. | openyr-radar-empty-world-viewport |
+| 2026-12-01 | Work note | Added a BetterFit entry on integer formatting limits, weekly aggregate overflow and preserving measured zero. | betterfit-weekly-summary-overflow |
+| 2026-12-01 | Work note | Added an OpenYR entry on sharing the active loading cursor decision between the compositor and window. | openyr-loading-cursor-ownership |
+| 2026-12-01 | Work note | Added a Wingman entry on using the saved job’s Slack channel to diagnose weak retrieval. | wingman-retrieval-channel-context |

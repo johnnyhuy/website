@@ -1,0 +1,14 @@
+---
+title: 'Diagnosing a weak Wingman answer starts with its Slack channel'
+summary: 'A reply receipt tells you where the answer went. The saved job tells you which channel to use for retrieval diagnostics.'
+date: '2026-12-01T17:21:48+11:00'
+tags: ['Wingman', 'Slack', 'Retrieval']
+draft: false
+icon: MessageCircle
+---
+
+I was connecting Wingman's thumbs-down review to the Retrieval preview. The review already had the saved question. To check which sources came back for a weak answer, I also needed the Slack channel the question came from.
+
+The earlier guide pointed at the channel in the reply's delivery receipt. That field describes where the reply went. In the [local regression test](https://github.com/echohello-dev/wingman/pull/84), I gave the job and its delivery receipt different synthetic channel IDs. The authenticated feedback endpoint now returns the channel from the saved job, or `null` if it has no channel.
+
+Those two fields are enough to run the [retrieval diagnostic](https://github.com/echohello-dev/wingman/blob/114c7500d80f6bfce024c0d02cb0acf4d31ce3d7/docs/retrieval.md#investigate-a-weak-slack-answer). The preview uses today's index and settings, so it shows what would come back now. The test used local SQLite and HTTP fixtures.
