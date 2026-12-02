@@ -1,0 +1,22 @@
+---
+title: OpenYR's Radar Cursor Uses the Same Reachability Check as the Click
+summary: |
+  The OpenYR radar could queue a move to a cell none of the selected units could reach. The radar now filters the selection on click and uses the same check on hover to show Move, Attack-move or Blocked.
+date: '2026-12-03T03:32:46+11:00'
+tags:
+  - OpenYR
+  - Rust
+  - Game UI
+draft: false
+icon: Compass
+---
+
+On Bering Strait in OpenYR, clicking one radar cell queued a move even though the selected unit couldn't get there. I added a reachability check for each selected unit I owned. That also made the mixed case explicit. If one of two units can reach the cell, the game queues one order and the feedback counts one accepted unit. If all are blocked, it queues nothing and marks the destination in red.[^1]
+
+That fixed the click, but the radar still showed the ordinary arrow until I clicked. I pulled the selection, ownership and reachability checks into one iterator. Hover only needs the first eligible unit. Click walks the same iterator to build the actual orders. The cursor can now show Blocked, Move or Attack-move before the player commits.[^2]
+
+The [blocked hover](https://raw.githubusercontent.com/johnnyhuy/openyr/87531452d78271125e02574e08a280efa3e165ee/proof/radar-cursor/08-live-blocked.png) and [valid Move hover](https://raw.githubusercontent.com/johnnyhuy/openyr/87531452d78271125e02574e08a280efa3e165ee/proof/radar-cursor/09-live-move.png) are from the Linux window capture. The Bering Strait regression checks zero commands for a ten-unit blocked selection, then one command for a mixed selection. The EB1 tests compare the cursor with the next click at three window sizes and three zoom levels. Original-game cursor parity is still open.[^2]
+
+[^1]: [OpenYR radar reachability change and fixture](https://github.com/johnnyhuy/openyr/pull/564).
+
+[^2]: [OpenYR radar cursor change and hover/click tests](https://github.com/johnnyhuy/openyr/pull/566).
