@@ -1,0 +1,26 @@
+---
+title: 'Clearing OpenYR’s Save List When a Refresh Fails'
+summary: 'A failed catalogue read let the Load menu offer an old checkpoint. Clearing the rows before scanning closed that path.'
+date: '2026-12-02T11:26:48+11:00'
+tags: ['OpenYR', 'Rust', 'Testing']
+draft: false
+icon: RefreshCw
+---
+
+I was checking the saved-match menus in OpenYR when I found that I could dismiss a
+read error, reopen Load and still get a confirmation for the old checkpoint. The
+test reproduced it with a selected checkpoint and a scrolled list. It replaced
+the temporary save directory with a regular file so the next scan would fail.[^fix]
+
+The menu was clearing the selection and scroll position only after a successful
+scan. I moved the reset ahead of the read and cleared the rows there too. After
+an error, Load opens with an empty list. Once the directory is readable again,
+a successful refresh brings back the rows and I can select a checkpoint.
+
+The regression covers both the front and pause menus. It checks that Load
+cannot start from a stale row, then verifies that the fresh confirmation points
+to the exact new save and that the old save's bytes are intact. The
+[Linux pause-menu capture](https://github.com/johnnyhuy/openyr/blob/b789d1c77257dcc39ef0edc0d49e612f226970a8/proof/save-catalog-read-failure/02-empty-load-after-error.png)
+shows the empty list with Load Game disabled.
+
+[^fix]: [OpenYR’s save catalogue fix and regression test](https://github.com/johnnyhuy/openyr/pull/542).
