@@ -1,0 +1,26 @@
+---
+title: 'Stopping OpenYR on the Tick That Decides the Match'
+summary: 'A delayed redraw advanced the match from a win at tick 4 to tick 11. Checking for a result inside the catch-up loop preserved the decisive snapshot.'
+date: '2026-12-02T17:35:19+11:00'
+tags: ['OpenYR', 'Simulation', 'Testing']
+draft: false
+icon: Workflow
+---
+
+I was checking the result screen in OpenYR when a test showed that a delayed
+redraw could keep stepping after the match was decided. The fixture won on its
+fourth tick. The window had time banked to run to tick 11 and only checked
+for a result after the whole batch.[^fix]
+
+I moved the outcome check inside the window’s catch-up loop. Once a step
+records a win or loss, the result screen opens and clears the remaining time.
+The same check runs before the first step, so opening a finished save shows its
+recorded result at the saved tick.
+
+The regression compares the encoded snapshot against a reference stepped
+exactly to the result. Wins and losses both matched at tick 4, stayed frozen
+with the result screen open, and reopened from saves with the same bytes. The
+[Linux victory screen capture](https://raw.githubusercontent.com/johnnyhuy/openyr/df2b243c48245555bae01b341325bc23b9f100b9/proof/decisive-result-tick/won-startup.png)
+shows the window immediately after restoring the winning fixture.
+
+[^fix]: [OpenYR’s match-clock fix and before-and-after test receipts](https://github.com/johnnyhuy/openyr/pull/554).

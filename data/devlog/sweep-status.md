@@ -93,3 +93,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-02 | Devlog publication | Added entries on OpenYR cueing EVA on failed production payments and Wingman running its frontend suite in the aggregate test task. | openyr-production-payment-warning, wingman-aggregate-frontend-tests |
 | 2026-12-02 | Devlog publication | Added a Hoist entry on exchanging an SSO access token for Bedrock probe credentials. | hoist-bedrock-identity-center |
 | 2026-12-02 | Devlog publication | Added entries on clearing stale save rows in OpenYR and testing Wingman's conversation memory offline. | openyr-stale-save-catalogue, wingman-offline-conversation-memory |
+| 2026-12-02 | Devlog publication | Added entries on OpenYR rejecting named-save collisions and stopping the native match clock at the decisive tick. | openyr-named-save-collisions, openyr-decisive-match-tick |
