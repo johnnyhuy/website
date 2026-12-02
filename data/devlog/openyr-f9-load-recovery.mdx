@@ -1,0 +1,31 @@
+---
+title: OpenYR Resumes the Match After a Failed Quick-Load
+summary: |
+  F9 opens quick-load from a running OpenYR match. If the load failed, the shared loader sent the player to Pause. Capturing the return page when the load starts lets the game recover to the right place and resume on a fresh tick.
+date: '2026-12-02T23:33:58+11:00'
+tags:
+  - OpenYR
+  - Rust
+  - Game UI
+draft: false
+icon: RefreshCw
+---
+
+I was fixing the F9 quick-load flow in OpenYR when I hit two different return paths for the same shortcut. Declining the confirmation initially dropped me into the Load list. Once that path resumed the match, accepting the confirmation and then cancelling the load still sent me to Pause. A missing save did the same thing after I dismissed the error.[^1][^2]
+
+F9 and named Load go through the same asynchronous loader. At the point where it starts, the menu still knows which confirmation opened it. I used that to capture the return page with the request. An accepted F9 load captures the running match. A named load opened from Pause captures Pause. Cancel uses that return page directly, and the error dialog keeps it for Back.[^2]
+
+```mermaid
+flowchart TD
+    accTitle: Recovery from an accepted F9 quick-load
+    accDescr: Cancel during loading or dismiss the error after a failure to resume the active match.
+    Load["F9 load starts"] -->|Cancel| Match["Resume match"]
+    Load -->|Failure| Error["Show error"]
+    Error -->|Back| Match
+```
+
+The regression test cancels one load and immediately retries with a missing save. It checks that the original match, selected unit, queued order and save bytes survive. The clock stays frozen while the loader or error is open. On return it drops the paused time, so one tick of fresh time advances the simulation once. In the [Linux window capture](https://github.com/johnnyhuy/openyr/tree/7a1c55be878f5063400a3b331a9a5f7b213e73a2/proof/f9-load-recovery), the missing-save diagnostic held the match at tick 9 and the capture after Escape showed it had resumed.
+
+[^1]: [OpenYR change to dismiss the F9 confirmation](https://github.com/johnnyhuy/openyr/pull/560).
+
+[^2]: [OpenYR change to preserve the F9 load's return page](https://github.com/johnnyhuy/openyr/pull/562).
