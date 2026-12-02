@@ -91,3 +91,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-01 | Devlog publication | Added entries about BetterFit's DeviceKit launch order and OpenYR's damaged overlay fallback, with a synthetic render comparison. | betterfit-devicekit-launch-order, openyr-damaged-overlay-fallback |
 | 2026-12-02 | Devlog publication | Added entries on OpenYR retaining drag intent through a collapsed selection box and Wingman pinning the backend Python version for local installs. | openyr-collapsed-selection-drag, wingman-uv-python-pin |
 | 2026-12-02 | Devlog publication | Added entries on OpenYR cueing EVA on failed production payments and Wingman running its frontend suite in the aggregate test task. | openyr-production-payment-warning, wingman-aggregate-frontend-tests |
+| 2026-12-02 | Devlog publication | Added a Hoist entry on exchanging an SSO access token for Bedrock probe credentials. | hoist-bedrock-identity-center |

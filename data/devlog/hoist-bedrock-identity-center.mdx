@@ -1,0 +1,45 @@
+---
+title: 'Getting Hoist’s Bedrock Probe to Use AWS SSO'
+summary: 'Local fixtures checked that Hoist exchanges the cached SSO token for role credentials before signing the Bedrock request.'
+date: '2026-12-02T06:50:45+11:00'
+tags: ['Hoist', 'AWS', 'Bedrock']
+draft: false
+icon: Terminal
+---
+
+Hoist's Bedrock CLI probe already read static keys from the profile selected by
+`AWS_PROFILE`. An IAM Identity Center profile can have a valid AWS CLI login
+without any static keys for the probe to read. I added a fallback that uses the
+[AWS SDK's IAM Identity Center provider](https://docs.aws.amazon.com/sdkref/latest/guide/feature-sso-credentials.html)
+once Hoist has checked its existing credential sources.
+
+The [fixture tests](https://github.com/echohello-dev/hoist/pull/68) check both HTTP
+requests. The Identity Center endpoint receives the cached SSO access token.
+Bedrock receives a SigV4 request signed with the returned role credentials,
+including their temporary session token. The fixture also checks the signature's
+region scope against the Bedrock region in the profile.
+
+```mermaid
+---
+config:
+  sequence:
+    width: 76
+    height: 36
+    actorMargin: 18
+    diagramMarginX: 8
+---
+sequenceDiagram
+    accTitle: Hoist's Bedrock probe with a cached SSO login
+    accDescr: Hoist presents the SSO access token to Identity Center, receives temporary role credentials and uses those credentials to sign the Bedrock request.
+    participant S as AWS SSO
+    participant H as Hoist
+    participant B as Bedrock
+    H->>S: SSO token
+    S-->>H: Role creds
+    H->>B: Signed request
+```
+
+I ran the same fixtures against the compiled macOS CLI. A missing login or a
+rejected exchange stopped the probe before it contacted Bedrock and produced a
+hint to run `aws sso login` for the selected profile. The change merged with
+seven checks passing. Live AWS verification and desktop support remain open.
