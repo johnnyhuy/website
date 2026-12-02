@@ -1,0 +1,47 @@
+---
+title: 'Making New OpenYR Saves Refuse an Occupied Name'
+summary: 'Two writers could both see a free save name. OpenYR now publishes a complete new save only if it can claim that name.'
+date: '2026-12-02T15:47:09+11:00'
+tags: ['OpenYR', 'Rust', 'Filesystems']
+draft: false
+icon: Bug
+---
+
+I was working on OpenYR’s Save menu when a test caught it replacing a dangling
+symlink. The old code asked whether the destination existed. That followed the
+link to a missing target, so the menu treated the name as free. A regular file
+could also arrive between the check and the write. Either way, the final rename
+could replace a directory entry without an overwrite confirmation.[^fix]
+
+I kept the temporary file and changed how the new save gets its final name.
+OpenYR writes and syncs the complete snapshot to a sibling file, then calls
+`std::fs::hard_link` to give those bytes the requested name. The filesystem
+rejects that call if the name is already in use, and the menu asks for another
+name. An existing regular save still goes through confirmation before
+replacement.[^link]
+
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 16
+    rankSpacing: 20
+    padding: 8
+---
+flowchart TD
+    accTitle: How OpenYR publishes a new named save
+    accDescr: OpenYR syncs a temporary file and tries to hard-link the requested name. A free name publishes the save. An occupied name preserves the existing entry.
+    A["Sync temp file"] --> B["Hard-link save name"]
+    B -->|Free| C["New save"]
+    B -->|Occupied| D["Keep existing entry"]
+```
+
+The check that matters for a new name is the one the filesystem makes when the
+link is created. I tested two writers starting together and checked that one
+succeeded, the other got the collision error and the saved bytes matched the
+winner. The menu test also checks that a collision preserves the current
+quicksave target. This path requires hard-link support in the save directory.
+
+[^fix]: [OpenYR’s named-save fix and regression tests](https://github.com/johnnyhuy/openyr/pull/552).
+
+[^link]: [Rust’s `std::fs::hard_link` documentation](https://doc.rust-lang.org/std/fs/fn.hard_link.html).
