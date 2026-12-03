@@ -1,0 +1,16 @@
+---
+title: OpenYR keeps Pause usable when the save folder is unavailable
+summary: OpenYR reads the save catalogue when the player opens Save, Load or Delete, so a failed read lands on the action that needs the folder.
+date: '2026-12-03T15:28:18+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: RefreshCw
+---
+
+I was checking the OpenYR pause menu with an unavailable save folder. Pressing Pause went straight to a storage error before I'd picked a save action. Main had the same problem. Both menus opened through code that scanned the save directory on entry.[^fix]
+
+I kept the stale selection reset and moved the directory read behind Save, Load and Delete. Main and Pause now open directly, so I can still reach Controls. If I choose Load while the folder is unavailable, the error returns me to the menu. Opening Load again after the folder comes back reads a fresh list.[^fix]
+
+In the Linux EB1 run, the match stayed at tick 13 through the error and the trip back to Pause. After the folder came back, retrying Load restored the checkpoint at tick 1 and left its saved bytes intact. The [capture sequence](https://github.com/johnnyhuy/openyr/tree/2ff83d8ce83669185c27e2fff6fc39f4f8e32a75/proof/save-catalog-isolation) shows the menu, the diagnostic and the retry.
+
+[^fix]: [OpenYR's menu change and regression tests](https://github.com/johnnyhuy/openyr/pull/579).
