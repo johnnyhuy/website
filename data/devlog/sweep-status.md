@@ -95,3 +95,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-02 | Devlog publication | Added entries on clearing stale save rows in OpenYR and testing Wingman's conversation memory offline. | openyr-stale-save-catalogue, wingman-offline-conversation-memory |
 | 2026-12-02 | Devlog publication | Added entries on OpenYR rejecting named-save collisions and stopping the native match clock at the decisive tick. | openyr-named-save-collisions, openyr-decisive-match-tick |
 | 2026-12-03 | Devlog publication | Added OpenYR entries on resuming after a cancelled or failed F9 load and sharing the radar reachability check between hover and click. | openyr-f9-load-recovery, openyr-radar-order-preview |
+| 2026-12-03 | Devlog publication | Added notes on BetterFit’s workout dock and light-mode tint, and the scope of an Alchemy database layer swap. | betterfit-workout-dock-safe-area, alchemy-database-layer-migration |

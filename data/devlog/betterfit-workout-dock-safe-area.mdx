@@ -1,0 +1,27 @@
+---
+title: 'BetterFit’s workout dock now follows the safe area'
+summary: 'A bottom safe-area inset replaced the fixed dock offset, and the light-mode tint now comes from the active colour scheme.'
+date: '2026-12-03T08:36:48+11:00'
+tags: ['BetterFit', 'SwiftUI', 'Accessibility']
+draft: false
+icon: Wrench
+---
+
+I noticed two things while working on BetterFit’s workout flow. The Start workout button floated too far above the tab bar, and the yellow action text in the light workout picker was hard to read.
+
+The dock was an overlay positioned with a fixed offset. The scroll view had its own bottom padding to make room for it. I moved the dock into the Workout tab’s bottom `safeAreaInset`, so SwiftUI reserves the space the dock actually needs. The UI test measures the gap between the two controls and checks that it stays between 0 and 16 points.[^swiftui]
+
+<Image
+  src="/images/devlog/betterfit-light-tint-before.webp"
+  alt="Earlier BetterFit workout picker with bright yellow Close and Add exercise labels on pale backgrounds"
+  width={718}
+  height={410}
+/>
+
+_Cropped simulator capture of the workout picker before the tint change._
+
+The root view was also passing the dark-mode tint in both appearances. It now reads the active colour scheme and uses the existing darker yellow for text and icons in light mode. The `#7A6600` tint gives about 5.6:1 contrast on white. The shared tint and dock changes merged after the iOS UI suite passed in CI.[^change]
+
+[^swiftui]: [Apple’s SwiftUI documentation for the vertical safe-area inset](<https://developer.apple.com/documentation/swiftui/view/safeareainset(edge:alignment:spacing:content:)-4s51l>).
+
+[^change]: [BetterFit’s dock and tint changes](https://github.com/echohello-dev/betterfit/pull/143) and the [passing iOS CI run](https://github.com/echohello-dev/betterfit/actions/runs/46976242644).
