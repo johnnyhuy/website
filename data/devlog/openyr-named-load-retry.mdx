@@ -1,0 +1,16 @@
+---
+title: OpenYR keeps your place after a named load fails
+summary: Cancelling a named load or dismissing its error now returns to the selected save, with the match still paused and ready for a retry.
+date: '2026-12-03T13:29:53+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: RefreshCw
+---
+
+I was checking the Load menu inside a paused OpenYR match. I'd pick a named save, confirm the load, then cancel it or dismiss an error. Both paths sent me back to Pause. To try the same save again, I had to reopen Load and find the row again.[^fix]
+
+The shared loader already captures a return page while the confirmation still knows what opened it. I changed the named-save branch to capture Load. The menu still has the selected slot and scroll position, so both recovery paths can put the player back where they started. The active match stays paused until the player resumes it or a successful retry replaces it.[^fix]
+
+I checked that with a 12-slot fixture scrolled to the bottom. The test verifies the exact save path, selected row and scroll offset after cancellation and after dismissing an error. A second test uses the EB1 map to check that the active match, queued order and save bytes survive recovery, then verifies that a successful retry restores the checkpoint. The [Linux cancellation capture](https://github.com/johnnyhuy/openyr/blob/f40f454aad6fde445840d5fd3eeeeae739191545/proof/named-load-recovery/04-cancel-back-to-selected-load.png) shows the checkpoint still highlighted.
+
+[^fix]: [OpenYR’s named-load fix and regression tests](https://github.com/johnnyhuy/openyr/pull/575).
