@@ -1,0 +1,29 @@
+---
+title: 'What an Alchemy database layer can swap'
+summary: 'An Effect layer can supply a different database to the same application service. Moving a database that already holds data takes a migration plan.'
+date: '2026-12-03T08:16:59+11:00'
+tags: ['Alchemy', 'Effect', 'Databases']
+draft: false
+icon: Blocks
+---
+
+I was taking notes on Sam Goodwin’s Alchemy interview on Syntax. His example puts the application’s database dependency behind an Effect service. A layer supplies that service, so an environment can choose a different implementation if it satisfies the same contract.[^syntax]
+
+```mermaid
+flowchart TD
+    accTitle: Choosing a Postgres provider at the layer
+    accDescr: The application calls one database service. The environment supplies a layer backed by Neon or PlanetScale Postgres.
+    App["Application"] --> Service["Database service"]
+    Service --> Layer["Environment layer"]
+    Layer --> Provider["Postgres provider"]
+```
+
+Alchemy documents a Cloudflare Workers and Drizzle setup for either Neon or PlanetScale Postgres. The provider choice lives in the layer. The queries still have to behave as expected against the chosen database.[^layers][^sql]
+
+I’d review a provider change in two parts. First run the application’s queries and schema migrations against the target database. Then plan how to copy and verify the existing rows before cutover. The layer gives me a place to change the connection. Those checks tell me whether I can move the workload and its data.
+
+[^syntax]: [Sam Goodwin’s Alchemy interview on Syntax](https://syntax.fm/show/1060/you-can-build-literally-anything-alchemy), database discussion at 10:25 and 13:09.
+
+[^layers]: [Effect’s guide to layers](https://effect.website/docs/v4/requirements-management/layers).
+
+[^sql]: [Alchemy’s database integrations and migration guidance](https://alchemy.run/sql/).
