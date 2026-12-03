@@ -1,0 +1,37 @@
+---
+title: 'OpenYR rechecks the save when I confirm an overwrite'
+summary: 'Removing a save while the confirmation dialog was open used to make Yes recreate the file. The menu now reports the change and refreshes the list.'
+date: '2026-12-04T05:27:16+11:00'
+tags: ['OpenYR', 'Rust', 'Filesystems']
+draft: false
+icon: Bug
+---
+
+I was working on OpenYR’s Save menu and tried removing a save while its overwrite
+dialog was open. The old handler still reported “Match saved” when I pressed Yes.
+It had checked the file when it opened the dialog, then trusted that answer when
+it wrote the save. [OpenYR’s overwrite regression](https://github.com/johnnyhuy/openyr/pull/597)
+
+I moved a regular-file check into the Yes handler. It uses
+`std::fs::symlink_metadata` to check the entry at the confirmed path without following
+a symlink.[^metadata] If the file is gone or the entry has become a directory or link,
+the menu shows an error. Dismissing it opens a refreshed Save list with the name
+field cleared and no selected slot.
+
+<Image
+  src="/images/devlog/openyr-overwrite-target.webp"
+  alt="OpenYR fallback dialog says the overwrite target is no longer a regular file and asks the player to choose a save again"
+  width={640}
+  height={480}
+/>
+
+_The fallback menu at tick 3 in the Linux test with synthetic match data.
+[OpenYR proof frames and test recording](https://github.com/johnnyhuy/openyr/tree/cf9a306b67a96249e02740bc0bcad2c3028ad98d/proof/named-save-overwrite)._
+
+The regression checks that all three cases preserve the existing quicksave and
+the paused match’s queued order. It also checks that a fresh confirmation of a
+regular file writes the expected snapshot. The check covers changes while the
+dialog is open. A different regular file at the same path still counts as the
+same slot.
+
+[^metadata]: [Rust documentation for `symlink_metadata`](https://doc.rust-lang.org/std/fs/fn.symlink_metadata.html).

@@ -1,0 +1,25 @@
+---
+title: 'An OpenYR power plant was using up the unit-loss cue'
+summary: 'A destroyed building could start the speech cooldown and hide the next unit casualty. The building keeps its destruction sound.'
+date: '2026-12-04T06:55:45+11:00'
+tags: ['OpenYR', 'Audio', 'Testing']
+draft: false
+icon: Bug
+---
+
+I was checking the audio cue log for a headless OpenYR match on the retail EB1
+map. When my power plant fell, the log recorded its destruction sound and the
+“Unit lost” announcement on the same tick. The second cue started a 60-tick
+cooldown, so infantry lost on the next tick could go unannounced.
+[OpenYR’s audio routing fix and replay results](https://github.com/johnnyhuy/openyr/pull/599)
+
+I narrowed the voice cue to local unit deaths. The routing test destroys a local
+power plant and an enemy vehicle on tick 2, then two local infantry units on
+tick 3. It checks that the plant still gets its destruction sound, and that
+the two infantry losses share one announcement on tick 3.
+
+I also replayed the same checkpoint on the parent and fixed builds. The final
+save and the frame at the plant’s destruction matched byte for byte. The cue
+log still had the plant’s destruction sound and the extra announcement was
+gone. Checking the cue log alongside the WAV made it possible to see which
+part of the mix changed.
