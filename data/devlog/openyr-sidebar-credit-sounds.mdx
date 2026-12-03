@@ -1,0 +1,16 @@
+---
+title: OpenYR plays credit sounds from the sidebar balance
+summary: The audio scene compares the local player's balance once per tick and starts from the saved balance when loading a match.
+date: '2026-12-03T14:55:38+11:00'
+tags: ['OpenYR', 'Game Audio', 'Rust']
+draft: false
+icon: Terminal
+---
+
+I was checking the credit counter in OpenYR. The sidebar showed money coming in and going out, but neither change played the configured sound. The rules already have a pair of cue names under `[AudioVisual] CreditTicks`, with the rising sound first and the falling sound second.[^implementation]
+
+I gave the audio scene a copy of the local player's balance and compare it with the balance after each tick. Several transactions in a tick produce one cue for the net change. The scene starts from the current balance when a match opens or a save loads, so loading a checkpoint doesn't sound like a deposit. An unchanged balance, including a tick where only the opponent spends, stays quiet.[^implementation]
+
+I replayed the same EB1 checkpoint before and after the change. Both runs reached the same save state. At tick 3124 the balance rose from 3,500 to 4,000. The cue log gained one `CreditUp` event, and the headless mixes first differed at that point. The original game's credit sound cadence is still an open question.[^implementation]
+
+[^implementation]: [OpenYR's credit-counter change and replay results](https://github.com/johnnyhuy/openyr/pull/577).
