@@ -1,0 +1,16 @@
+---
+title: OpenYR plays one Stop sound for a group order
+summary: A keyboard regression checks that two selected units receive Stop commands while the mixer records a single acknowledgement.
+date: '2026-12-04T02:58:07+11:00'
+tags: ['OpenYR', 'Audio', 'Testing']
+draft: false
+icon: Bug
+---
+
+Pressing `S` with two units selected in OpenYR queued two Stop commands and showed a notice. The audio capture was quiet at that point. Each unit needs its own command, but the sound acknowledges the keypress. I put the cue in the keyboard handler after it has found units that can take the order.
+
+The handler uses the map's `StopSound` setting. In the EB1 test, the keypress queued two commands and the mixer recorded one `CommandBar` cue at tick 2. The before-and-after audio samples only differed between 0.067 and 0.355 seconds into the capture. An empty selection, a held-key repeat and muted input produced no extra cues.
+
+The same keyboard test works with a tiny test map and a generated tone. Replacing `StopSound` changed the cue it recorded. Clearing the setting left the captured audio silent while the keypress still queued both Stop commands.[^stop]
+
+[^stop]: [OpenYR's Stop sound change and paired keyboard tests](https://github.com/johnnyhuy/openyr/pull/593).

@@ -1,0 +1,18 @@
+---
+title: How OpenYR chooses repair and crumble sounds
+summary: A repair cue follows the last step back to full health. A crumble cue uses the building type's setting or the map default.
+date: '2026-12-03T10:54:16+11:00'
+tags: ['OpenYR', 'Audio', 'Testing']
+draft: false
+icon: Bug
+---
+
+While working on OpenYR's building audio, I checked what happens when a repair finishes. The wrench already prompted EVA to acknowledge the start. The simulation also knew when the final paid step brought the building back to full health, so I added a completion event there. A stalled or cancelled job stays quiet at the completion boundary. In the EB1 replay, the power plant reached full health at tick 739 and the mixer recorded one `BuildingRepaired` cue.[^repair]
+
+The crumble sound was a lookup problem. OpenYR already checked `DieSound` on the destroyed type. I added a fallback to the map's `BuildingDieSound` for buildings that omit the key. A type-specific cue keeps its precedence, and setting `DieSound=` explicitly keeps the building quiet. The replay added the default crumble when the war factory fell at tick 892. Later in the full run, the power plant still played its own sound.[^crumble]
+
+For both changes I replayed the same checkpoint on the parent and fixed builds. Each pair produced identical event-frame and final-save bytes. The paired audio excerpts differed starting at the cue, one second into each capture.[^repair][^crumble]
+
+[^repair]: [OpenYR's repair-completion event and EB1 replay](https://github.com/johnnyhuy/openyr/pull/568).
+
+[^crumble]: [OpenYR's building death sound lookup and EB1 replay](https://github.com/johnnyhuy/openyr/pull/573).
