@@ -1,0 +1,25 @@
+---
+title: Testing Wingman's Slack file uploads offline
+summary: Two fixtures exercise the registered file handler and check when it saves, indexes and acknowledges an upload.
+date: '2026-12-03T21:22:03+11:00'
+tags: ['Wingman', 'Slack', 'Testing']
+draft: false
+icon: Workflow
+---
+
+I was adding Wingman's file-upload tests to the offline backend suite. Importing the bot could authenticate against Slack, so I patched that call before import. The fixture captures the registered `file_shared` handler, runs it with in-memory SQLite, and mocks the download, indexing and Slack calls. That leaves the real handler and text extraction in the test. [Wingman upload fixtures](https://github.com/echohello-dev/wingman/pull/100)
+
+The successful text download goes through storage, indexing and the check-mark reaction. The HTTP 403 fixture exercises the early return.
+
+```mermaid
+flowchart TD
+  accTitle: Wingman file handler paths under test
+  accDescr: A successful text download is saved, indexed and acknowledged. HTTP 403 returns before any of those actions.
+  Download[File download]
+  Download -->|200| Save[Save to SQLite]
+  Save --> Index[Index text]
+  Index --> React[Add check mark]
+  Download -->|403| Stop[Return]
+```
+
+I checked that the successful upload leaves one row with the file text and metadata, and that the mocked index call precedes the reaction. With a 403, there are zero rows, index calls or reactions. Both cases passed in the 313-test local backend run.

@@ -1,0 +1,18 @@
+---
+title: OpenYR plays power cues when the state changes
+summary: The sidebar's radar sounds and EVA's low-power warning now start from the power state already present in the match.
+date: '2026-12-03T22:57:26+11:00'
+tags: ['OpenYR', 'Audio', 'Testing']
+draft: false
+icon: Bug
+---
+
+I was wiring up OpenYR's radar sounds. The sidebar already knew when local radar started opening or closing, so the audio scene could watch the same enabled flag and play the map's configured `RadarOn` or `RadarOff` effect. The scene reads that flag when it starts. Loading a match with powered radar then starts quietly, and a change during the match plays one cue.[^radar]
+
+The same check exposed a problem with EVA. In an EB1 save with 200 power produced and 235 consumed, the first resumed tick played the low-power warning even though the balance held steady. The audio scene had started with `low_power` set to false. I initialised it from the loaded match as well. Losing a generator still triggers the warning when the outage begins.[^eva]
+
+The radar regression covers losing and restoring local power, an enemy power change, and a map override for the recovery sound. In the paired EB1 captures, the updated radar build added one cue at each tested transition. The outage comparison removed the repeated warning on the first resumed tick. The respective before-and-after frame and final-save bytes matched in both comparisons.[^radar][^eva]
+
+[^radar]: [OpenYR's radar effects and transition tests](https://github.com/johnnyhuy/openyr/pull/582).
+
+[^eva]: [OpenYR's low-power restore test](https://github.com/johnnyhuy/openyr/pull/587).

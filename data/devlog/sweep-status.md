@@ -98,3 +98,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2026-12-03 | Devlog publication | Added notes on BetterFit’s workout dock and light-mode tint, and the scope of an Alchemy database layer swap. | betterfit-workout-dock-safe-area, alchemy-database-layer-migration |
 | 2026-12-03 | Devlog publication | Added an OpenYR entry on returning to the selected save after a cancelled or failed named load. | openyr-named-load-retry |
 | 2026-12-03 | Devlog publication | Added notes on Wingman's offline API contracts and OpenYR's sidebar credit sounds and Pause menu recovery. | wingman-offline-api-contracts, openyr-sidebar-credit-sounds, openyr-save-catalogue-menu-isolation |
+| 2026-12-03 | Devlog publication | Added notes on OpenYR quicksave recovery and power cues, and Wingman's offline Slack upload tests. | openyr-quicksave-error-catalogue, openyr-power-audio-transitions, wingman-offline-file-uploads |
