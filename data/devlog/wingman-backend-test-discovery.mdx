@@ -1,0 +1,24 @@
+---
+title: 'Wingman’s backend test task was missing 20 tests'
+summary: 'Comparing collected pytest IDs showed that the backend task’s file list omitted the offline Slack streaming tests.'
+date: '2026-12-04T05:21:15+11:00'
+tags: ['Wingman', 'Testing', 'Python']
+draft: false
+icon: Wrench
+---
+
+I checked what `mise run test-backend` actually collected in Wingman. It passed
+313 tests, but the task listed individual Python files and left out
+`test_streaming.py`. That file covered the Slack SDK streaming helpers with
+fixtures and mocks. A green run gave me no signal about those helpers.
+[Wingman’s backend test task change](https://github.com/echohello-dev/wingman/pull/102)
+
+I changed the task to run `uv run pytest` from the backend directory so pytest
+could discover the suite.[^discovery] I compared the collected test IDs before
+and after. All 313 original IDs were still there, and all 20 new IDs came from
+the streaming file. The offline backend run passed all 333 tests.
+
+A test count showed that collection changed. Comparing the IDs told me
+exactly what the file list had left out.
+
+[^discovery]: [pytest’s test discovery rules](https://docs.pytest.org/en/stable/explanation/goodpractices.html#conventions-for-python-test-discovery).
