@@ -1,0 +1,34 @@
+---
+title: OpenYR refreshes the save list after a failed quicksave
+summary: A failed F5 write could send me to Save with an old selection. The recovery path now reads the folder and keeps the original write error.
+date: '2026-12-03T21:29:42+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: RefreshCw
+---
+
+I was testing failed quicksaves in OpenYR. I left a scrolled Load list, changed the save folder, then forced F5 to fail by putting a directory where the quicksave file should be. Dismissing the write error took me to Save with the old row still selected. The error dialog could open Save directly, bypassing the code that normally refreshed the list.[^fix]
+
+The F5 error path now prepares Save before showing the dialog. It clears the selection and scroll position, then reads the folder again. If the read fails too, Save opens empty and the dialog still shows the original write error.[^fix]
+
+<Image
+  src="/images/devlog/openyr-quicksave-before.webp"
+  alt="Before the fix, the Store match menu skips slot-00 and highlights the stale slot-10 row"
+  width={640}
+  height={480}
+/>
+
+_Before the fix, dismissing the error opened a scrolled list with the removed slot still highlighted. Headless capture from a synthetic match._
+
+<Image
+  src="/images/devlog/openyr-quicksave-after.webp"
+  alt="After the fix, the Store match menu starts with the newly added A fresh save and no highlighted row"
+  width={640}
+  height={480}
+/>
+
+_After the fix, the new save appears at the top and the list starts with no selection. Same synthetic match and recovery step._
+
+The regression runs the failed F5 and Escape sequence at three window sizes. It clicks the new row and checks that the confirmation points to that exact file. It also checks that the queued order, active match and existing save bytes survive the error. [Capture sequence and test transcript](https://github.com/johnnyhuy/openyr/tree/80f501b4f317168b5407e48c80714330754ab269/proof/quicksave-error-catalog)
+
+[^fix]: [OpenYR's quicksave recovery fix and regression](https://github.com/johnnyhuy/openyr/pull/585).
