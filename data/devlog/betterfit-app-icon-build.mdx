@@ -1,0 +1,23 @@
+---
+title: 'Checking BetterFit’s icon in the uploaded build'
+summary: 'The App Store draft showed a placeholder. I checked the compiled icon in the archive and verified it after selecting the new build.'
+date: '2026-12-04T10:46:33+11:00'
+tags: ['BetterFit', 'iOS', 'Xcode']
+draft: false
+icon: Wrench
+---
+
+When I was preparing the [BetterFit](https://github.com/echohello-dev/betterfit) iOS draft, App Store Connect showed a generic icon. The artwork was already in the Xcode project. I wanted to check what the archive actually carried before uploading another build.
+
+I checked the archived app's `Info.plist` for the primary icon name, then used `xcrun assetutil --info` on `Assets.car`. The app pointed to `AppIcon`, and the compiled catalogue contained an opaque 1,024 × 1,024 rendition. That checked the asset Apple would receive. [Apple’s app icon instructions](https://developer.apple.com/help/app-store-connect/manage-app-information/add-an-app-icon/)
+
+<Image
+  src="/images/devlog/betterfit-draft-icon.webp"
+  alt="Black BF letters on a yellow square"
+  width={256}
+  height={256}
+/>
+
+_BetterFit’s icon artwork from the build selected for the App Store draft._
+
+After Apple processed the upload, I selected the new build in the draft and verified that the BetterFit icon appeared on its tile. The version was still awaiting submission. For the next icon change, I have two checks I can repeat: inspect the compiled catalogue and confirm what App Store Connect displays for the selected build.

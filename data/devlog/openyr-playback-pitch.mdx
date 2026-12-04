@@ -1,0 +1,14 @@
+---
+title: 'OpenYR varies pitch per playback voice'
+summary: 'Two voices can play the same cached sample at different speeds, with a seeded audio generator that leaves the match simulation alone.'
+date: '2026-12-04T10:55:39+11:00'
+tags: ['OpenYR', 'Audio', 'Testing']
+draft: false
+icon: Wrench
+---
+
+OpenYR already read the pitch ranges from `SOUNDMD.INI`, but the mixer played every effect at its WAV's recorded rate. The Grizzly and Rhino tank reports both specify a shift from -10% to +10%. For a 22,050 Hz source, that gives a playback range of 19,845 to 24,255 Hz. [Audio format notes](https://github.com/johnnyhuy/openyr/blob/9663abc124e5b99e6d2187d1c77449860189028b/docs/formats/audio.md#pitch-variation-604)
+
+I put the playback rate on each voice so two voices can share the same decoded sample and step through it at different speeds. A synthetic mixer test checks the output frame by frame with one voice at half speed and the other at double speed. The local retail test played each tank report 12 times and observed 12 distinct rates for each, all within the declared range.
+
+The sound bank uses its own seeded random generator. In a headless match, the patch changed the audio at the first Grizzly shot. At tick 1,800 the simulation hash still matched the baseline, and the cue logs were byte-identical. A second run of the patched build produced the same WAV byte for byte. The original game's choice of rate within the range remains unmeasured. [Playback change and verification](https://github.com/johnnyhuy/openyr/pull/605)
