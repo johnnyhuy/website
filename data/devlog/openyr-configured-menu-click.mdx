@@ -1,0 +1,23 @@
+---
+title: 'OpenYR reads the menu click from the rules file'
+summary: 'An omitted menu sound setting keeps the default click. An explicitly empty setting silences it.'
+date: '2026-12-04T18:57:14+11:00'
+tags: ['OpenYR', 'Rust', 'Game Audio']
+draft: false
+icon: Wrench
+---
+
+I was checking OpenYR's menu sounds and found that accepted button presses
+always played `MenuClick`. The retail rules ask for that same event through
+`GUIMainButtonSound`, so checking with the retail assets alone hid the fact
+that the handler ignored the setting.
+[OpenYR's menu audio change](https://github.com/johnnyhuy/openyr/pull/617)
+
+I added a test rules file that names a different event, `ButtonPress`, with
+its own sample. After the fix, a mouse click and an Enter press each logged
+`ButtonPress`, and the mixed audio contained the test tone. A separate retail
+check still resolved `MenuClick` to `umenucl1` at 60 percent gain.
+
+An omitted key falls back to the click. An empty value or an event that can't
+resolve to a sample stays silent. The regression checks each case so a fallback
+for missing configuration can't swallow an explicit choice to turn the sound off.
