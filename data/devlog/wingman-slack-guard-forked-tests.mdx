@@ -1,0 +1,21 @@
+---
+title: 'Making Wingman’s Slack test guard reach forked processes'
+summary: 'The Node test runner now preloads the Slack guard so a forked runtime fixture inherits it too.'
+date: '2026-12-04T21:24:16+11:00'
+tags: ['Wingman', 'Node.js', 'Testing']
+draft: false
+icon: Terminal
+---
+
+After adding the Slack guard to Wingman’s Python tests, I checked the separate
+Pi runtime suite. It forks a process to test whether a saved reply survives a
+restart. A fetch mock set in the parent test only affects that process, so I
+put the Slack guard in a module that Node preloads. The forked fixture inherits
+the preload, and its loopback HTTP calls still work.
+[Wingman’s runtime test change](https://github.com/echohello-dev/wingman/pull/106)
+
+I gave the default delivery path a pre-aborted signal so the regression would
+stay offline if the guard was missing. With plain `node --test`, the probe
+failed with `AbortError`. With the preload, both the test and a forked process
+got the explicit error asking for a mock. All 24 runtime tests passed locally
+with fixture credentials.
