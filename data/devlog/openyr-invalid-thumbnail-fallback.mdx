@@ -1,0 +1,37 @@
+---
+title: 'OpenYR Renders Terrain When a Map Thumbnail Is Damaged'
+summary: 'A damaged optional thumbnail could block a playable map in Skirmish. I routed the preview through the terrain renderer and tested both menu workers with the same map.'
+date: '2026-12-05T01:32:10+11:00'
+tags: ['OpenYR', 'Asset Loading', 'Testing']
+draft: false
+icon: Mountain
+---
+
+I was working on the [OpenYR Skirmish preview loader](https://github.com/johnnyhuy/openyr/issues/628)
+when a map with invalid base64 in its optional `PreviewPack` dropped the setup
+screen into an error. The same terrain could render with the thumbnail section
+removed.
+
+The loader had been returning the thumbnail decode error before it could try
+the terrain renderer. A valid authored thumbnail still gets first choice.
+An absent or damaged thumbnail now sends the loader to the same terrain
+renderer. If that render also fails, the preview reports the terrain failure
+first and includes the thumbnail error for diagnosis.[^change]
+
+<Image
+  src="/images/devlog/openyr-map-thumbnail-fallback.webp"
+  alt="The CORRUPT test map selected in the chooser with a green terrain preview beside it"
+  width={480}
+  height={145}
+/>
+
+_Fallback compositor frame showing generated terrain for a synthetic map with a damaged thumbnail._
+
+The regression exercised the setup and chooser workers. With the optional
+thumbnail missing or damaged, both paths produced the same generated pixels.
+It also checked the map's credit override, available start and protected save
+bytes while recovering from a separate terrain error.[^proof]
+
+[^change]: [The merged OpenYR preview fallback](https://github.com/johnnyhuy/openyr/pull/629).
+
+[^proof]: [Synthetic map frames and regression transcripts](https://github.com/johnnyhuy/openyr/tree/2135fb3c513d92104e7d74da6cfe49266bdc14a8/proof/skirmish-preview-fallback).

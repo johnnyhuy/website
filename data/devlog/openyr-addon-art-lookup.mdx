@@ -1,0 +1,33 @@
+---
+title: 'OpenYR Makes Add-on Art Overrides Traceable'
+summary: 'I gave add-on art a fixed lookup order in OpenYR and used the asset inspector to find the copy that won.'
+date: '2026-12-04T23:51:04+11:00'
+tags: ['OpenYR', 'Asset Loading', 'Rust']
+draft: false
+icon: Package
+---
+
+I started the [OpenYR add-on work](https://github.com/johnnyhuy/openyr/issues/22)
+with one question. When the game directory, a pack and an archive all contain
+the same palette, which copy should the engine read?
+
+I put original art under `addons/<pack>/assets/` and made the lookup order
+explicit.[^lookup]
+
+1. A loose file in the game directory wins.
+2. The last matching add-on pack in directory name order comes next.
+3. Mounted archives supply the fallback.
+
+The synthetic palette test removes the winning pack, reopens the asset store
+and gets the earlier pack's bytes. Removing that pack too restores the archive
+bytes. A separate loose sprite wins over its pack copy in the same fixture.
+The lookup folds ASCII case, so two names that differ only by case inside one
+pack are rejected as ambiguous.[^change]
+
+`mix-dump vfs <gamedir> <asset>` reports the source of the winning file. That
+gives me a place to start when installing a pack leaves a sprite looking the
+same. INI patch merging and custom unit registration are still open.
+
+[^lookup]: [OpenYR's add-on asset lookup documentation](https://github.com/johnnyhuy/openyr/blob/fecbeaa46c3cd273a9e138a44e318c66a94bcdac/docs/formats/vfs.md#openyr-add-on-art).
+
+[^change]: [The merged add-on lookup and tests](https://github.com/johnnyhuy/openyr/pull/627).

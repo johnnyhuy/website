@@ -1,0 +1,36 @@
+---
+title: 'OpenYR Clears the Cancel Underline When Focus Returns to the Map List'
+summary: 'Tabbing from Cancel back to the Battle map list left Cancel underlined. I tied the underline to keyboard focus and tested the rendered cue alongside what Enter actually does.'
+date: '2026-12-04T23:29:13+11:00'
+tags: ['OpenYR', 'Accessibility', 'Testing']
+draft: false
+icon: Compass
+---
+
+In the [OpenYR Battle map chooser](https://github.com/johnnyhuy/openyr/issues/625),
+I traced a misleading keyboard cue. Tabbing from Cancel back to the map list
+left Cancel underlined. With a preview ready, Enter accepted the highlighted
+map while the visible cue still pointed to Cancel.
+
+The renderer was reading the saved button index even when the map list owned
+keyboard focus. It now draws the underline only when an enabled button has
+keyboard focus. The map row stays selected when focus moves between the list
+and the buttons.[^change]
+
+<Image
+  src="/images/devlog/openyr-battle-keyboard-focus.webp"
+  alt="Two Cancel button crops, with a yellow underline on the left and none on the right"
+  width={336}
+  height={50}
+/>
+
+_Fallback compositor test frames with a synthetic map. Cancel has keyboard focus on the left. The map list has focus on the right._
+
+The regression drove Tab, Shift+Tab and Enter at three viewport sizes with
+ready and pending previews. I checked the frame and the resulting action
+together. Enter accepts a ready map from the list, leaves the chooser open
+while the preview is pending, and cancels when Cancel has focus.[^proof]
+
+[^change]: [The merged OpenYR keyboard focus fix](https://github.com/johnnyhuy/openyr/pull/626).
+
+[^proof]: [Compositor frames and regression transcripts](https://github.com/johnnyhuy/openyr/tree/66767b7e39436f9647a3a6165763d1bd0204b098/proof/battle-chooser-focus).
