@@ -1,0 +1,27 @@
+---
+title: 'Wingman blocks unmocked Slack calls before pytest collection'
+summary: 'An import-time probe showed why the Slack test guard belongs in pytest configuration. It catches calls before a test fixture can run.'
+date: '2026-12-04T13:21:42+11:00'
+tags: ['Wingman', 'Python', 'Testing']
+draft: false
+icon: Terminal
+---
+
+After switching Wingman's backend suite to pytest discovery, I checked what
+would happen if a newly discovered test called Slack while it was being
+imported. Even a collection-only run imports test modules. By the time a
+test fixture runs, an import-time SDK call could already have reached the
+transport. [Wingman's Slack isolation change](https://github.com/echohello-dev/wingman/pull/104)
+
+I put the guard in `pytest_configure` in the backend's `conftest.py`.[^pytest]
+It patches the synchronous Web API and built-in Socket Mode entry points
+Wingman uses. Individual tests can still substitute their own mocks, and
+pytest removes the patches at cleanup.
+
+I added a temporary import-time `auth_test()` probe and ran
+`pytest --collect-only`. Collection failed with the guard's assertion before
+the mock transport was reached. The two regression tests also reached their
+transport sentinels when I ran them with `--noconftest`. With the guard loaded,
+all 335 backend tests passed locally.
+
+[^pytest]: [pytest lifecycle and the `pytest_configure` hook](https://docs.pytest.org/en/stable/reference/reference.html#pytest.hookspec.pytest_configure).

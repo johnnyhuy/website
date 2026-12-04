@@ -1,0 +1,24 @@
+---
+title: 'OpenYR draws a fresh sample for random sounds'
+summary: 'Random sound events used to cycle through samples in order. A seeded draw now allows repeats while keeping recorded playback reproducible.'
+date: '2026-12-04T14:57:22+11:00'
+tags: ['OpenYR', 'Rust', 'Audio']
+draft: false
+icon: RefreshCw
+---
+
+While checking OpenYR's tank sounds, I found that events marked `Control=random`
+still cycled through their samples in list order. In the headless run, three
+Grizzly shots went A, B, C on the old build and A, C, C after the change. The
+repeat is allowed because each shot starts with a fresh draw.
+[OpenYR's sample selection change](https://github.com/johnnyhuy/openyr/pull/611)
+
+OpenYR uses a separate seeded generator for sample choice. If a candidate is
+missing or broken, it tries the remaining entries for that cue. Events without
+random control still cycle through their playable samples.
+
+I compared the same 1,800 ticks before and after the change. The cue logs agreed
+on when each sound event fired, and 378 of the 2,358 submissions picked a
+different sample. The simulation hash and all 12 captured frames matched.
+Repeating the fixed run produced a byte-identical WAV. I still haven't measured
+whether the original game permits consecutive repeats.
