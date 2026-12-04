@@ -1,0 +1,31 @@
+---
+title: 'Home and End for OpenYR Skirmish dropdowns'
+summary: 'End now reaches the last available starting position, even on a sparse map. With the dropdown open, Enter still commits the highlighted choice.'
+date: '2026-12-04T17:30:51+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: Compass
+---
+
+In OpenYR's Skirmish setup, pressing End on the closed Start field tried
+waypoint 8 first. If the map had no waypoint 8, the field stayed at Auto even when
+there was a free start further up the list. I changed Home and End to search
+inward from the edges until they find an available value.
+[OpenYR's closed-selector change](https://github.com/johnnyhuy/openyr/pull/613)
+
+The same keys now move the highlight when the dropdown is open. My test map
+has starts 2 and 5, and the other player already has 5. End highlights 2
+while the field still holds Auto. Enter accepts 2 and Escape leaves Auto in
+place. The Linux tests drive the same keyboard handler as the menu and
+check both paths with sparse starts and choices reserved by the other player.
+[OpenYR's dropdown change](https://github.com/johnnyhuy/openyr/pull/615)
+
+<Image
+  src="/images/devlog/openyr-skirmish-start-dropdown.webp"
+  alt="OpenYR Start dropdown with Auto still selected in the field and start 2 highlighted in the list"
+  width={186}
+  height={256}
+/>
+
+_End has highlighted start 2 in the Linux test with synthetic map data and fallback artwork.
+[Proof frames and test recording](https://github.com/johnnyhuy/openyr/tree/a7e77f70557f6aee2a71b31a19a48572f15607db/proof/skirmish-popup-endpoints)._
