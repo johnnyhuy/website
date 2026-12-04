@@ -1,0 +1,14 @@
+---
+title: 'A Quick Tunnel restart changed the address Supaplane would save'
+summary: 'A restart probe kept its LAN address but got a fresh Quick Tunnel hostname. The saved public URL stopped reaching the service.'
+date: '2026-12-02T09:20:58+11:00'
+tags: ['Supaplane', 'Networking', 'Cloudflare']
+draft: false
+icon: Wrench
+---
+
+I was looking at remote reconnects for [Supaplane](https://github.com/supaplane/supaplane). Could a phone keep using the address it scanned during pairing after the desktop process restarted?
+
+I tested the address part with an isolated HTTP server and a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). The same LAN address and port returned HTTP 200 before and after the restart. The first public hostname returned 200 before I stopped the connector. After restart, the new hostname returned 200 and the old one returned 530. I verified those public responses through a public DNS resolver because the local resolver couldn’t resolve the test hostnames.
+
+Pairing establishes which desktop the phone can talk to. Reconnect also needs a way to find it. For Supaplane, the result points to a stable relay address or endpoint discovery that can refresh the address without asking for another QR scan. The probe checked endpoint lifetime with a test server. The mobile reconnect design is still a proposal.
