@@ -1,0 +1,23 @@
+---
+title: 'Giving rejected building placement a voice in OpenYR'
+summary: 'A rejected placement click now plays the faction’s warning while keeping the structure ready for another attempt.'
+date: '2026-12-04T22:56:50+11:00'
+tags: ['OpenYR', 'Game Audio', 'Rust']
+draft: false
+icon: MessageCircle
+---
+
+In OpenYR, clicking an occupied site with a finished structure on the cursor
+showed “Cannot place here” but stayed silent. I wired the warning into the
+rejected click that shows the notice. The structure stays ready, so I can move
+the cursor and try another site straight away.
+[OpenYR placement warning change](https://github.com/johnnyhuy/openyr/pull/624)
+
+The retail audio configuration has different “Cannot deploy here” samples for
+the Allied and Soviet voices. I drove the pointer handler with an occupied
+footprint and checked that each faction got its own sample. Two rejected clicks
+on the same tick produced one warning. Hovering, cancelling, a muted click and
+a successful placement produced none.
+
+OpenYR uses a 15-tick cooldown for this line. I still need to measure the
+original game’s repeat timing.

@@ -1,0 +1,38 @@
+---
+title: 'Making OpenYR’s pointer controls reach the ends of their tracks'
+summary: 'A final partial credit increment and a truncated scroll offset both kept OpenYR one step short of the end of a track.'
+date: '2026-12-04T21:30:51+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: Compass
+---
+
+In my OpenYR Skirmish test, a click at the far right of the Credits slider
+selected 9,500 on a map capped at 9,530. The slider rounded to increments of 100
+before checking the limit. I made the track click select the exact maximum and
+made the drag check its unrounded position against both limits. Dragging inside
+the range still rounds to the map’s increment.
+[Credits slider fix and regression](https://github.com/johnnyhuy/openyr/pull/619)
+
+<Image
+  src="/images/devlog/openyr-credits-endpoint.webp"
+  alt="OpenYR Skirmish Credits field showing 9530 after a click at the track’s right edge"
+  width={260}
+  height={27}
+/>
+
+_The authored test map at its credit limit, captured with OpenYR’s fallback compositor.
+[Frames and test recordings](https://github.com/johnnyhuy/openyr/tree/8bd78ca75de6aea730b09a4d95c7e40512ff41f7/proof/skirmish-credit-limits)._
+
+I hit a similar problem in the Battle map chooser. A full drag to the top
+could still hide the first map. Drawing the thumb truncated its position to a
+whole pixel, and converting the drag back to rows truncated again. I used the
+same pixel offset for drawing the thumb and detecting the top edge. A stationary
+grab still leaves the list where it was.
+[Battle scrollbar fix and regression](https://github.com/johnnyhuy/openyr/pull/622)
+
+I tested both through OpenYR’s pointer handlers at three window sizes. The
+scrollbar test used catalogues of 40, 91 and 320 authored maps and checked that
+dragging left the selected map alone. The tests that caught these bugs asserted
+the value or first visible row at the exact drawn edge.
+[Battle chooser frames and test recordings](https://github.com/johnnyhuy/openyr/tree/c57b4729b57d4c8eb49f377311bdea5c2de85399/proof/battle-scrollbar-ends)
