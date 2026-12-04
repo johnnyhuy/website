@@ -1,0 +1,36 @@
+---
+title: 'OpenYR lets me pick another map when Skirmish cannot load'
+summary: 'A missing map preview sent me back to the menu that would load the same map again. The error now offers the Battle map chooser when there are alternatives.'
+date: '2026-12-04T11:28:34+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: Compass
+---
+
+I tried opening Skirmish in OpenYR with a missing map. The error returned to
+Single Player, and pressing Skirmish again requested the same missing map. I had
+a working Battle map in the test catalogue, but the only way to pick it was
+through the setup screen I couldn't reach.
+[OpenYR's preview recovery change](https://github.com/johnnyhuy/openyr/pull/607)
+
+When the catalogue has entries, Return on the preview error now takes me
+straight to the chooser. A loaded thumbnail makes Use Map available, and that
+button commits the selection. If I cancel before accepting a map, I go back to
+Single Player. If I reopen the chooser from a working setup and cancel, that
+setup stays in place.
+
+<Image
+  src="/images/devlog/openyr-skirmish-map-chooser.webp"
+  alt="OpenYR Battle map chooser with Alternate Battle selected and Use Map enabled"
+  width={800}
+  height={600}
+/>
+
+_The chooser after the alternate thumbnail loads in the Linux regression, using a synthetic map and fallback artwork.
+[OpenYR's proof frames and test recording](https://github.com/johnnyhuy/openyr/tree/11be0549a7e79d6c7316a81088d285954feab361/proof/skirmish-preview-recovery)._
+
+I ran the regression through the actual menu handlers and background loader.
+It rejected the missing map, loaded the alternate thumbnail, and left both
+the save path and the save bytes intact. The part worth testing was what the
+user could do after dismissing the error. A working Back button had still
+left them stuck.
