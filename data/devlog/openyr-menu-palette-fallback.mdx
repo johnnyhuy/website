@@ -1,0 +1,30 @@
+---
+title: 'Keeping OpenYR menu art when a palette is missing'
+summary: 'Loading art by palette dependency keeps Skirmish and Battle widgets visible in a partial install.'
+date: '2026-12-06T15:29:33+11:00'
+tags: ['OpenYR', 'Rust', 'Game Assets']
+draft: false
+icon: Wrench
+---
+
+I removed `SHELL.PAL` from an authored OpenYR test install and the Skirmish
+backdrop and slider value wells disappeared. Those assets had palettes of
+their own. The front-menu loader returned as soon as a shell palette was
+missing, before it got to the independent assets.
+
+I grouped the shell assets by the palette each group needs and let the
+backdrops and widgets load independently. The regression removes each of
+the three shell palettes in turn and checks pixels in the shared compositor.
+It also covers a malformed button palette and a complete fixture.
+[Front-menu art loader and regression](https://github.com/johnnyhuy/openyr/pull/674)
+
+<Image
+  src="/images/devlog/openyr-menu-palette-fallback.webp"
+  alt="OpenYR Skirmish test crops showing dark fallback art above and the restored blue backdrop and slider value wells below"
+  width={275}
+  height={338}
+/>
+
+_The same authored Skirmish fixture with `SHELL.PAL` absent. The lower crop
+shows the independently paletted art after the fix.
+[Full fixture frames](https://github.com/johnnyhuy/openyr/tree/99e64b3fb12c30eb187fff686481ea7da6367f95/proof/partial-front-art)._

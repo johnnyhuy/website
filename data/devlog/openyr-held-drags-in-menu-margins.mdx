@@ -1,0 +1,24 @@
+---
+title: 'Keeping OpenYR menu drags moving through the margins'
+summary: 'A scrollbar or slider keeps tracking its axis after a held pointer leaves the menu canvas.'
+date: '2026-12-06T13:26:41+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: Wrench
+---
+
+I reproduced a freeze in OpenYR's Battle chooser by sending a held drag
+sideways into the menu margin. The Skirmish credit slider froze when
+the pointer moved into the top margin. In both tests, the pointer was
+still inside the framebuffer.
+
+I kept the hit check for new presses and let a held control use signed menu
+coordinates, including positions outside the menu canvas. The control tracks
+its own axis and clamps at its existing limits. Releasing the button or
+leaving the framebuffer clears the drag.
+[Menu drag fix and regressions](https://github.com/johnnyhuy/openyr/pull/672)
+
+I sent the same pointer motion through the input handlers at 1280 × 800 and
+1000 × 700. The Battle thumb moved from row 4 to 22 in both layouts, and the
+Skirmish slider reached 10,000 credits from 7,500.
+[Compositor frames and test recordings](https://github.com/johnnyhuy/openyr/tree/c7e5d52e4d2e67a9d38efe54c6c7df110dfec237/proof/menu-margin-drags)

@@ -1,0 +1,21 @@
+---
+title: 'Layering OpenYR add-on rules and art'
+summary: 'Two add-on packs can patch the same unit without replacing its whole rules file.'
+date: '2026-12-06T11:42:44+11:00'
+tags: ['OpenYR', 'Rust', 'Game Assets']
+draft: false
+icon: Blocks
+---
+
+OpenYR could already find loose art in an add-on pack. I wanted a pack to
+register a new model and change a unit's rules without carrying a full copy
+of `RULESMD.INI` or `ARTMD.INI`. I added a shared reader that loads the base
+INI and merges the packs in directory-name order. A later pack wins when two
+packs set the same key. Map rules apply after the packs.
+[Add-on INI loader and regression tests](https://github.com/johnnyhuy/openyr/pull/670)
+
+In the loader test, two packs changed the same unit's strength. Reopening the
+install after removing each pack took strength from 300 to 200 to the base
+value of 100. Its cost stayed at 750 through all three reads. A separate
+render test registered an original voxel model through the patch and checked
+that both the static and live renderers picked it up.

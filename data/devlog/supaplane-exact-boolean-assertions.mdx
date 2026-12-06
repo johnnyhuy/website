@@ -1,0 +1,20 @@
+---
+title: 'Keeping exact Boolean assertions in Supaplane'
+summary: 'Oxlint suggested truthiness matchers for tests that check an exact Boolean return value.'
+date: '2026-12-06T11:54:54+11:00'
+tags: ['Supaplane', 'Linting', 'Testing']
+draft: false
+icon: Wrench
+---
+
+Supaplane's lint sweep flagged `toBe(true)` and `toBe(false)`. Switching to
+`toBeTruthy()` would also accept `1`. Switching to `toBeFalsy()` would let
+`undefined` pass. The original assertions check that the return value is
+exactly the expected Boolean.
+[Vitest matcher behaviour](https://vitest.dev/api/expect.html#tobetruthy)
+
+I disabled the two matcher rules in the test-file override and added
+fixtures for both `.test.ts` and `.spec.ts`. Both fixtures reproduced the
+warnings under the old config. The updated policy cleared 23 diagnostics,
+and the focused-test rejection fixture still passed.
+[Supaplane's lint policy change](https://github.com/supaplane/supaplane/pull/143)
