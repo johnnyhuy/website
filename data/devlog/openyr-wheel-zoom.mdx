@@ -1,0 +1,32 @@
+---
+title: 'Making opposite wheel steps cancel in OpenYR'
+summary: 'A reciprocal zoom step keeps the world view steady after equal movement in both directions.'
+date: '2026-12-05T09:29:11+11:00'
+tags: ['OpenYR', 'Rust', 'Camera Controls']
+draft: false
+icon: Compass
+---
+
+In OpenYR’s world view, every wheel notch in multiplied zoom by 1.1 and every
+notch out multiplied it by 0.9. Their product is 0.99. After twelve back-and-forth
+pairs, my test grid was down to roughly 89% of its starting scale.
+
+I changed the multiplier to `1.1` raised to the signed wheel delta. A notch out
+now divides by the same factor a notch in multiplies by. Away from the zoom
+limits, two half steps compose into one full step, which matters when a
+trackpad splits movement into smaller events.
+[Wheel zoom patch and regression](https://github.com/johnnyhuy/openyr/pull/639)
+
+<Image
+  src="/images/devlog/openyr-wheel-zoom.webp"
+  alt="Three OpenYR test-grid crops showing the starting view, one step in and the restored starting scale"
+  width={976}
+  height={240}
+/>
+
+_Left to right, the starting grid, one step in and one step back out. The first
+and last frames are byte-identical in the synthetic compositor test.
+[Frames and recordings](https://github.com/johnnyhuy/openyr/tree/0a30584654c16e78ebe56210c98f7be51dcc60c0/proof/world-wheel-zoom)._
+
+I checked both zoom limits as well. Reverse input responds immediately after a
+clamped step, and scrolling over the sidebar still takes its own route.

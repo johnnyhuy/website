@@ -1,0 +1,29 @@
+---
+title: 'Keeping OpenYR’s Skirmish slider choices when defaults match'
+summary: 'Switching maps can change the range of a slider while preserving the choice the player made.'
+date: '2026-12-05T23:28:56+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: Wrench
+---
+
+I set Skirmish to 7,000 credits and four units in OpenYR, switched to a map
+with those exact defaults, then switched back. The first map jumped to
+10,000 credits and ten units. The middle map had made my choices look
+redundant, so the profile update cleared them.
+
+I kept the overrides when they happened to match the new defaults. An
+override still gets clamped to the new map’s range. A slider the player
+has left untouched continues to follow the current map’s default.
+[Slider override fix and regression](https://github.com/johnnyhuy/openyr/pull/654)
+
+<Image
+  src="/images/devlog/openyr-skirmish-slider-overrides.webp"
+  alt="OpenYR Skirmish sliders after the same map switch, resetting to 10000 credits and 10 units before the fix and keeping 7000 and 4 after it"
+  width={250}
+  height={124}
+/>
+
+_The same authored map after switching away and back. The top crop shows the
+old reset. The bottom crop shows the retained choices in the fallback
+compositor. [Full test frames](https://github.com/johnnyhuy/openyr/tree/af2cf52a6d726ca816d105208c9db946986b7662/proof/skirmish-slider-overrides)._
