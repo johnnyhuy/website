@@ -1,0 +1,22 @@
+---
+title: 'Opening the archives before OpenYR picks a game folder'
+summary: 'Startup checks candidate folders through the asset loader so a stale remembered path can fall through to a usable install.'
+date: '2026-12-06T05:31:59+11:00'
+tags: ['OpenYR', 'Rust', 'File Systems']
+draft: false
+icon: Package
+---
+
+I put a zero-byte MIX archive in a remembered OpenYR game folder. Startup
+selected it because the required filenames existed, and the loader stopped
+there even with a usable install at the standard location. The folder picker
+already used the virtual file system to check whether the archives opened.
+
+I shared that check with automatic discovery. A broken remembered folder can
+now fall through to the next candidate. If I explicitly set `OPENYR_GAMEDIR`,
+startup reports the path and validation error so I can fix the override.
+[Startup discovery fix and regression](https://github.com/johnnyhuy/openyr/pull/659)
+
+With authored archives, I also verified that repairing the remembered folder
+restores its priority without rewriting the saved preference.
+[Before and after test recordings](https://github.com/johnnyhuy/openyr/tree/e4f2fa47974b2866bffd18f26074a164b047b34d/proof/validated-game-discovery)

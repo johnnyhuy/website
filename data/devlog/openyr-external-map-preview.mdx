@@ -1,0 +1,24 @@
+---
+title: 'Keeping external maps readable in OpenYR’s Skirmish menu'
+summary: 'Skirmish uses the match loader’s map lookup and displays a filename for maps outside the installed catalogue.'
+date: '2026-12-05T15:28:03+11:00'
+tags: ['OpenYR', 'Rust', 'Game UI']
+draft: false
+icon: Compass
+---
+
+I could launch OpenYR with an external map file, play the match and then get a
+missing-map error on the way back into Skirmish. The match loader could read
+the file, but the menu’s preview lookup only searched the installation.
+
+I routed the preview through the match loader’s map lookup. The regression
+checks that the menu loads an authored thumbnail, starting positions and
+6,100 credits, then gives a path-specific error and a way back to Single
+Player if the file disappears.
+[Preview fix and regression](https://github.com/johnnyhuy/openyr/pull/644)
+
+Once the file loaded, its long path still swallowed the name in the menu.
+Skirmish and the loading screen now show the Battle catalogue title when
+available, or a filename such as `Mesa.MAP`. Loading and error reporting
+still have the full reference.
+[Filename rendering and regression](https://github.com/johnnyhuy/openyr/pull/646)

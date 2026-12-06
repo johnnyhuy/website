@@ -1,0 +1,24 @@
+---
+title: 'Keeping Wingman’s Slack attachment tests offline'
+summary: 'A guard at the HTTPX transport catches real Slack attachment requests while allowing explicit mocks.'
+date: '2026-12-06T09:21:25+11:00'
+tags: ['Wingman', 'Python', 'Testing']
+draft: false
+icon: Bug
+---
+
+I was checking Wingman’s offline backend tests and found that the Slack SDK
+guard missed attachment downloads. Those use HTTPX directly. A test could
+forget its download mock and reach the connection pool with every SDK guard
+still in place.
+
+I added a pytest guard to the default synchronous HTTPX transport for Slack
+hosts. An explicit `MockTransport` still returns fixture data. The regression
+uses a fake connection pool that fails if called, so it can prove that the
+guard fires before network I/O without sending a request.
+[HTTPX mock transports](https://www.python-httpx.org/advanced/transports/#mock-transports)
+
+The changed suite passed 339 backend tests with fixture credentials, including
+the attachment tests. The change is in an open PR and applies to the test
+process.
+[Wingman patch and test cases](https://github.com/echohello-dev/wingman/pull/108)
