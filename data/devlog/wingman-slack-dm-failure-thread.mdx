@@ -1,0 +1,22 @@
+---
+title: 'Keep Slack DM Queue Failures in the Original Thread'
+summary: |
+  Wingman's offline Slack test checks that a failed queue submission replies to the same thread root as a successful submission, while deduplication keeps the incoming event timestamp.
+date: '2026-12-07T05:20:18+11:00'
+tags:
+  - Wingman
+  - Slack
+  - Regression Testing
+draft: false
+icon: MessageCircle
+---
+
+I was testing what happens when [Wingman](https://github.com/echohello-dev/wingman) can't queue a question from a Slack DM. The top-level fixture worked. When the question was already a reply, the error handler sent the reply's own timestamp to Slack. The normal queue path used the original thread's timestamp.[^fix]
+
+The handler now resolves the reply destination once. It uses the incoming `thread_ts` when present and falls back to the event's `ts` for a top-level question. Both response paths use that destination. The deduplication key still uses the incoming event's own timestamp so individual messages in the same thread retain distinct keys.[^slack]
+
+The regression calls the registered DM listener, makes the mock queue raise and checks the exact timestamp sent to the mock Slack client. I kept both fixtures because the two timestamp values coincide for the top-level case. That case alone couldn't expose the routing bug.[^fix]
+
+[^fix]: [Wingman's DM handler patch and offline test results](https://github.com/echohello-dev/wingman/pull/113).
+
+[^slack]: [Slack's parent timestamp rule for posting a thread reply](https://docs.slack.dev/reference/methods/chat.postMessage/#threads).
