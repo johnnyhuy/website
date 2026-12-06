@@ -1,0 +1,32 @@
+---
+title: 'Advancing OpenYR’s Soundtrack While the Match Is Paused'
+summary: |
+  OpenYR now advances the Skirmish playlist when the mixer finishes a track. A paused fixture checks the exact audio frame of each transition and verifies that the saved match bytes stay the same.
+date: '2026-12-07T01:36:42+11:00'
+tags:
+  - OpenYR
+  - Audio
+  - Regression Testing
+draft: false
+icon: Bug
+---
+
+I added a **Next track** control to the Skirmish soundtrack in [OpenYR](https://github.com/johnnyhuy/openyr). Automatic advance made me check what actually tells the playlist to move on. A track can finish while the match is paused, and the player can choose another track just before the old one ends.[^manual]
+
+The mixer now reports when it reaches the end of a track after sample-rate conversion. That notification carries the ID of the playback selection. The playlist advances only if the ID still matches the current selection, so a late notification from the old track cannot skip the one the player just chose. The live path checks for that signal on redraw, and the WAV recorder can switch at the exact output frame.[^advance]
+
+In the paused regression, I used two authored samples, Warm for Amber and Cool for Blue. The 44.1 kHz recording contains these three runs of frames while the simulation stays at tick 3.[^proof]
+
+| Track | First output frame | Frames played |
+| ----- | -----------------: | ------------: |
+| Amber |                  0 |           735 |
+| Blue  |                735 |         1,470 |
+| Amber |              2,205 |           735 |
+
+Controls showed Blue after the advance at the capture boundary. The test also compared the complete serialised match before and after the audio render and found identical bytes. That catches an error the audio capture alone would miss. The timing above is from the authored Linux capture. Physical audio and original-game behaviour remain unverified.[^proof]
+
+[^manual]: [The manual soundtrack selector and its paused-match test](https://github.com/johnnyhuy/openyr/pull/698).
+
+[^advance]: [Automatic advance, completion handling and regression tests](https://github.com/johnnyhuy/openyr/pull/699).
+
+[^proof]: [The authored WAV, cue log and original test recording](https://github.com/johnnyhuy/openyr/tree/18304a7f550134e82e1f42108812835a9089ff47/proof/automatic-track-advance).
