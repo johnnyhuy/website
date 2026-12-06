@@ -1,0 +1,18 @@
+---
+title: 'Rechecking the Footprint When an MCV Deploys'
+summary: 'OpenYR rechecks the construction yard footprint on the simulation tick. The Allied and Soviet fixtures cover a blocked order, a retry and exact save replay.'
+date: '2026-12-07T03:30:21+11:00'
+tags: ['OpenYR', 'Simulation', 'Regression Testing']
+draft: false
+icon: Bug
+---
+
+I worked on the first construction yard in [OpenYR Skirmish](https://github.com/johnnyhuy/openyr/pull/700). The starting mobile construction vehicle fits on a cell where the building it turns into might run off the map. Pressing D queues the deploy order, so even a clear footprint can have another unit standing in it by the time the simulation applies the order.
+
+The order gets the yard type from `DeploysInto` and the footprint from the yard art definition. The simulation checks that footprint again before removing the vehicle, ignoring the vehicle itself when it checks for occupants. If the site is blocked, the vehicle can still move and retry. A successful order creates an owned yard with the vehicle's health fraction and lets the player use the ordinary structure queue.[^rules]
+
+The Allied and Soviet fixtures exercise a unit arriving between input and execution, then deploy a yard and build a power plant. They load saves from either side of deployment and compare the completed match bytes with uninterrupted play. That checks the transition as well as what the player can do with the result. The exact anchor and footprint rules in the original game are still [open for comparison](https://github.com/johnnyhuy/openyr/issues/693).[^test]
+
+[^rules]: [OpenYR's deployment and save implementation](https://github.com/johnnyhuy/openyr/commit/c111c4dd913f6fc0da656d96e9161de467a25d1d).
+
+[^test]: [Authored test frames and the save replay recording](https://github.com/johnnyhuy/openyr/tree/e051e2b402b9206f976112692b4a0f84d6270c98/proof/mcv-deployment).

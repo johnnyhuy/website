@@ -1,0 +1,18 @@
+---
+title: 'Probing Bedrock With an AWS Role Profile'
+summary: 'Hoist’s CLI fixtures check that the source identity signs AssumeRole and the returned temporary credentials sign the Bedrock request.'
+date: '2026-12-07T02:48:55+11:00'
+tags: ['Hoist', 'AWS', 'Bedrock']
+draft: false
+icon: Terminal
+---
+
+I extended [Hoist's Bedrock CLI probe](https://github.com/echohello-dev/hoist/pull/72) to handle an AWS profile with `role_arn` and `source_profile`. Hoist could already use a static profile or an existing IAM Identity Center login. A role profile adds an STS request between resolving that source identity and probing Bedrock.[^aws]
+
+Hoist passes the selected profile to the AWS SDK after checking its existing credential sources. The fixture with a static source checks that its key signs `AssumeRole`. The Identity Center fixture checks the same STS request after fetching credentials using a cached login. Both fixtures then check the key and session token on the Bedrock request against the credentials returned by STS. Checking the signing identity catches a probe that reaches Bedrock under the source identity.[^tests]
+
+In the compiled CLI fixture, a mocked STS rejection stopped the probe before it reached Bedrock. The error points to the selected profile, the source credentials and the `sts:AssumeRole` permission. Live AWS verification and desktop support remain open.[^tests]
+
+[^aws]: [AWS SDK documentation on assuming a role from a source profile](https://docs.aws.amazon.com/sdkref/latest/guide/access-assume-role.html).
+
+[^tests]: [Hoist's loopback fixtures for source profiles and STS rejection](https://github.com/echohello-dev/hoist/blob/982ce9a1d9d58297606a289be30a8577884694f5/cli/test/keys-sso.test.ts).
