@@ -1,0 +1,31 @@
+---
+title: 'Start Keyboard Selection on the Visible Page'
+summary: |
+  OpenYR's Load and Delete lists now start keyboard selection at the first visible save after wheel scrolling. The regression checks the exact file shown in the confirmation.
+date: '2026-12-06T19:25:34+11:00'
+tags:
+  - OpenYR
+  - Input Handling
+  - Regression Testing
+draft: false
+icon: Bug
+---
+
+While working on [OpenYR](https://github.com/johnnyhuy/openyr), I tested what happens after scrolling the Load list with the wheel and switching to the keyboard. In a 25-file fixture, the wheel brought Match 12 to the top without selecting a file. Arrow Down then jumped back to Match 00. Pressing Enter opened the confirmation for that file.[^proof]
+
+<Image
+  src="/images/devlog/openyr-saved-list-visible-page.webp"
+  alt="Two test captures after Arrow Down. The old list highlights Match 00 and the fixed list highlights Match 12."
+  width={308}
+  height={80}
+/>
+
+_Cropped headless Load list after the same scroll and key press. The old result is on the left and the fixed result is on the right. Both use synthetic saves._
+
+The list already kept the first visible row and the selected row separately. The bug was the default when there was no selection. Arrow and Page keys started from row zero, then scrolled to reveal it. Now the first key selects the row at the top of the visible page. Later keys move relative to the selection, and Home and End still jump to the full list's endpoints.[^change]
+
+The regression checks four first keys across Load and Delete, both menu skins and two window sizes. It asserts the path in the confirmation and checks that cancelling leaves all 25 fixture files intact. Checking the confirmation caught the consequence of the jump: the next action was aimed at a different file from the one the player was viewing. The test drives OpenYR's input handlers and shared compositor. Physical macOS input remains unverified.[^change]
+
+[^proof]: [Before and after frames, with exact confirmation paths in the test recordings](https://github.com/johnnyhuy/openyr/tree/1628784686795ad1fedb1ba968c1f744926b1e93/proof/saved-list-visible-page).
+
+[^change]: [OpenYR's keyboard selection fix and regression](https://github.com/johnnyhuy/openyr/pull/680).
