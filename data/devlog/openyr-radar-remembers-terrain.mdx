@@ -1,0 +1,33 @@
+---
+title: 'Let the Radar Remember Terrain After the Scout Leaves'
+summary: |
+  OpenYR's powered radar uses saved exploration for terrain and current sight for contacts. A headless regression checks scouting, power loss and a save restored while the radar is offline.
+date: '2026-12-07T07:28:14+11:00'
+tags:
+  - OpenYR
+  - Rendering
+  - Save Compatibility
+draft: false
+icon: Compass
+---
+
+I was working on the Skirmish radar in [OpenYR](https://github.com/johnnyhuy/openyr). A powered minimap showed the whole playable area. Once the match tracked sight for each participant, I could draw the radar from what that player had actually uncovered.[^exploration]
+
+Current sight draws terrain at full brightness and shows live unit, building and ore markers. Ground seen earlier is dim. Unexplored cells are black. That lets the minimap remember where the scout went without continuing to show objects it can no longer see.[^radar]
+
+<Image
+  src="/images/devlog/openyr-radar-remembers-terrain.webp"
+  alt="Three fixture radar views. A small area is visible before scouting, coloured contact markers appear while scouting, and dim terrain remains after power returns with the old markers gone."
+  width={448}
+  height={108}
+/>
+
+_Cropped headless radar frames from an authored test map at ticks 1, 14 and 145. The last frame follows a save and restore while radar power is off._[^proof]
+
+The test moves a scout while the radar is offline, saves and reloads in that state, then brings the power back. It checks the recovered pixels for remembered ground and newly visible terrain, and confirms that the past ore and enemy markers are gone. The simulation owns the exploration record, so it can keep updating while the display is off. Retail colour and sight comparisons are still open.[^radar]
+
+[^exploration]: [OpenYR's per-participant exploration and save changes](https://github.com/johnnyhuy/openyr/pull/703).
+
+[^radar]: [OpenYR's powered radar patch and pixel assertions](https://github.com/johnnyhuy/openyr/pull/704).
+
+[^proof]: [Original radar frames and test recording](https://github.com/johnnyhuy/openyr/tree/059f341372617fb2764afdd61a9d0de9fef1a92e/proof/radar-exploration).

@@ -1,0 +1,20 @@
+---
+title: 'The Space After SSE Data Is Optional'
+summary: |
+  OpenGateway was dropping valid single-line completion chunks when a mock upstream omitted the space after data:. The regression checks both spellings and where the stream stops.
+date: '2026-12-07T07:37:47+11:00'
+tags:
+  - OpenGateway
+  - Streaming
+  - Regression Testing
+draft: false
+icon: Workflow
+---
+
+I was checking the OpenAI-compatible stream in [OpenGateway](https://github.com/echohello-dev/opengateway) and found an HTTP 200 that told me very little. Our adapter looked for `data: ` with a space at the end. A mock upstream could send valid `data:{...}` lines and leave the client with no completion chunks.[^fix]
+
+The [SSE field rules](https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation) split the field at the first colon and discard one leading space from the value if it exists. For the adapter's single-line completion frames, I changed the prefix check to `data:` and removed the optional space before looking for `[DONE]`.
+
+The same test now runs both spellings. It feeds in a keep-alive comment, one completion chunk, the sentinel and another chunk that should never reach the client. A separate loopback check sent four unspaced chunks and got all four back, followed by the sentinel. Checking the frames caught a failure that a status-only smoke test would have missed.[^fix]
+
+[^fix]: [OpenGateway's adapter fix, mock-response test and loopback transcript](https://github.com/echohello-dev/opengateway/pull/50).
