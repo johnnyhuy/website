@@ -1,0 +1,38 @@
+---
+title: 'One Theme Switch for the Fold Storybook'
+summary: 'Supaplane shares the toolbar selection across Storybook’s sidebar, docs and component preview, with colour swatches drawn from Fold’s CSS tokens.'
+date: '2026-12-06T20:48:44+11:00'
+tags: ['Supaplane', 'Design Systems', 'Storybook']
+draft: false
+icon: BookOpen
+---
+
+I put [Supaplane's Fold design system into Storybook](https://github.com/supaplane/supaplane/pull/150) so I could see the colours and component states without running the daemon. The first stories cover the activity mark, connection banner and status chip. The Foundations page renders its swatches from the same CSS tokens as the web app.[^tokens]
+
+The theme control had three surfaces to keep in sync. The preview decorator sets `data-theme` on the component canvas. The manager and the docs container both listen to the [toolbar global](https://storybook.js.org/docs/essentials/toolbars-and-globals) and apply the matching theme. The docs container also reads the last theme event when it mounts, so opening a docs page can pick up the current selection.[^theme]
+
+<Image
+  src="/images/devlog/fold-storybook-dark.webp"
+  alt="Fold Storybook in dark mode, with a black toolbar and Foundations page showing both token palettes."
+  width={1440}
+  height={880}
+/>
+
+_Dark mode in the local Fold Storybook. The catalogue shows both palettes side by side._
+
+<Image
+  src="/images/devlog/fold-storybook-light.webp"
+  alt="The same Fold Storybook page in light mode, with warm paper backgrounds across the toolbar, sidebar and docs."
+  width={1440}
+  height={880}
+/>
+
+_The same page after switching the catalogue to light mode._
+
+I checked the catalogue in Chrome by switching to light, reloading the Foundations page and opening the Activity mark story. I then switched back to dark and checked the manager and preview together. The catalogue builds in CI and runs locally with `bun run --cwd packages/web storybook`.[^check]
+
+[^tokens]: [Fold's colour swatch component](https://github.com/supaplane/supaplane/blob/49ea2bb271fd2ed9e9239d09b3ab82fbbfc48d5d/packages/web/src/stories/colour-swatches.tsx).
+
+[^theme]: [Fold's Storybook configuration](https://github.com/supaplane/supaplane/tree/49ea2bb271fd2ed9e9239d09b3ab82fbbfc48d5d/packages/web/.storybook).
+
+[^check]: [Storybook build and browser checks](https://github.com/supaplane/supaplane/pull/150).
