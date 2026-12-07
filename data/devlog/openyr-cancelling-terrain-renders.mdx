@@ -1,0 +1,29 @@
+---
+title: 'OpenYR Cancel Has to Reach the Renderer'
+summary: 'Cancelling a menu load now stops the terrain work that was holding the worker slot. A fixture checks that a fresh retry can finish.'
+date: '2026-12-07T15:30:57+11:00'
+tags: ['OpenYR', 'Rust', 'Rendering']
+draft: false
+icon: RefreshCw
+---
+
+OpenYR's loading screen could return to the menu on Cancel while the worker was
+still painting the map. A retry then waited for that same worker to finish a
+raster we were going to throw away. I kept the single-worker queue and sent its
+existing cancellation signal into both generated previews and match backgrounds.[^fix]
+
+The renderer now checks the signal while loading tile templates, painting
+terrain and objects, and stepping through the downsampled rows. At the next
+checkpoint it drops the partial raster and returns. A file read or image decode
+can still finish its current call before the worker gets to a checkpoint.[^fix]
+
+The regression cancels during rendering for a generated preview, a fresh match
+and a saved match. It counts checks inside the fixture, so the test doesn't
+depend on how quickly the machine draws the map. Each retry produced a
+210 × 180 raster, and the saved match encoded to the same bytes after the retry.
+In a separate Linux run with an authored map, Cancel returned to the same
+Abort dialog and the next restart loaded a fresh match.[^proof]
+
+[^fix]: [OpenYR's cancellation patch and regression test](https://github.com/johnnyhuy/openyr/pull/719).
+
+[^proof]: [Fixture results and Linux restart captures](https://github.com/johnnyhuy/openyr/tree/6b0d3c9f91cba67bea22a6d3b0f984904d793fec/proof/load-render-cancel).

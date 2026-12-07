@@ -1,0 +1,43 @@
+---
+title: 'Who Gets to Open the PR in a Software Factory?'
+summary: 'Comparing Edera and Warp gave my one-worker pilot a separate publishing step and a way to test when it should hold a patch.'
+date: '2026-12-07T12:23:51+11:00'
+tags: ['Software Factories', 'CI', 'Research']
+draft: false
+icon: Workflow
+---
+
+I went back to my one-worker software factory design with a question. If a
+worker can produce a patch and show that the tests pass, what should still be
+checked before it opens a PR?
+
+[Edera's engineering write-up](https://edera.dev/stories/the-ai-agents-helping-us-review-test-and-improve-edera)
+describes the boundary I'd borrow. Its repair session edits the workspace, a
+separate job compiles and lints with no secrets, and a publisher creates the
+branch and PR after review. The generated tests first run in PR CI. Edera
+exercises its publishing policy with patches that touch protected files, so
+the check has a failure case the team can replay.
+
+[Warp's Factory Blueprints](https://docs.warp.dev/factories/blueprints/) gave
+me a way to write down the handoff. I'd have the worker return the patch,
+the revision it verified and the evidence. A narrow publisher checks that
+revision and the allowed paths. CI and a maintainer decide whether the draft
+can merge.
+
+```mermaid
+flowchart TD
+    Patch["Patch and evidence"] --> Check{"Publisher checks pass?"}
+    Check -->|Yes| Draft["Open draft PR"]
+    Check -->|No| Hold["Hold for review"]
+    Draft --> Review["CI and maintainer review"]
+```
+
+This is the proposed pilot. A publisher check can hold the patch before it
+leaves the workspace, while a draft that passes still goes through review.
+
+The [MergeReady-Bench preprint](https://arxiv.org/html/2612.02506v1) gave me a
+reason to track test success and review readiness separately. Tests passed
+for 400 of 900 attempts and 172 met the paper's merge-readiness rubric. Its
+model judges hadn't been compared with maintainer ratings. My first pilot
+would measure those two outcomes separately and replay a test-passing patch
+that touches a protected file to check that the publisher holds it.

@@ -1,0 +1,38 @@
+---
+title: 'OpenYR Shades Terrain by the Tile That Drew the Pixel'
+summary: 'The battlefield records which tile drew each sampled pixel so fog follows raised tiles, transparent gaps and overhangs.'
+date: '2026-12-07T13:32:11+11:00'
+tags: ['OpenYR', 'Rendering', 'Rust']
+draft: false
+icon: Mountain
+---
+
+I brought OpenYR's radar exploration rules to the battlefield. Ground within
+sight stays full brightness, remembered ground dims to half brightness, and
+unexplored ground goes black. On the battlefield, two tiles can draw to the
+same screen position at different heights. The tile that supplied the colour
+also has to supply the sight state.[^fix]
+
+The terrain painter records the last opaque tile at each sampled background
+pixel. A transparent pixel leaves the earlier tile's index in place. An opaque
+overhang writes the index of the tile that owns it. The index follows the same
+nearest-neighbour samples as the colour raster, so the compositor can look up
+sight on the right cell at each render scale.[^fix]
+
+<Image
+  src="/images/devlog/openyr-battlefield-shroud.webp"
+  alt="Three crops show a blue patch through a raised tile's transparent gap, the same patch dimmed after losing sight, and the raised tile and its small overhang lit when a scout reveals them."
+  width={648}
+  height={130}
+/>
+
+_Enlarged compositor crops from the authored test map at ticks 5, 6 and 7, in that order._[^proof]
+
+The fixture checks the gap, the raised tile and its overhang at scales 1, 2 and 4. The remembered frame matches byte for byte after save restoration. The
+index costs four bytes per sampled background pixel. Baked scenery still
+inherits the terrain underneath it, so shading each object independently is
+still open.[^fix]
+
+[^fix]: [OpenYR's terrain shading patch and pixel assertions](https://github.com/johnnyhuy/openyr/pull/717).
+
+[^proof]: [Original compositor frames and fixture recording](https://github.com/johnnyhuy/openyr/tree/c783599c6227915659b8938e24944634b5ca4a7c/proof/battlefield-shroud).
