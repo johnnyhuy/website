@@ -1,0 +1,29 @@
+---
+title: 'OpenYR Keeps a Hidden Fight Quiet'
+summary: "Enemy weapon reports now follow the local player's current sight. A fixture records which of six firing ticks stay silent, including a shot from a unit that dies in the same tick."
+date: '2026-12-07T19:28:28+11:00'
+tags: ['OpenYR', 'Audio', 'Rust']
+draft: false
+icon: Bug
+---
+
+A hidden enemy in [OpenYR](https://github.com/johnnyhuy/openyr) can already be missing from the battlefield and still give itself away through the weapon report. I gated those reports on the local player's current sight. Owned units keep their reports. A match that is not tracking sight keeps every report, because every cell counts as visible until exploration is on.[^sight]
+
+The audio scene remembers the last observation of each shooter. Sight has to be currently visible, not merely remembered, so losing the scout silences the next shot even though that ground was seen earlier. If the shooter fires and is removed in the same tick, the report uses that last observation. Updating the audio leaves the saved match bytes unchanged.[^fix]
+
+The regression fires six authored shots and records the mix. With sight tracking, the unexplored shot and the shot after the scout leaves are silent. The scouted shots, the shot from the dying unit and the owned shot are not. The same six shots all play when sight tracking is off.[^proof]
+
+<Image
+  src="/images/devlog/weapon-report-ticks.webp"
+  alt="Two bar charts of peak PCM by firing tick. With sight tracking off, all six ticks have a report. With local sight on, the unexplored tick and the tick after sight is lost are labelled silent."
+  width={1363}
+  height={623}
+/>
+
+_Peak level of the authored weapon report for each firing tick. The samples are a test tone, not a retail sound._[^proof]
+
+[^sight]: [Cell sight is current visibility, and owned units stay visible](https://github.com/johnnyhuy/openyr/blob/76dc5f8c88636e190919f45f9a010fc1babb8304/crates/yr-app/src/visibility.rs).
+
+[^fix]: [OpenYR weapon-report patch and regression](https://github.com/johnnyhuy/openyr/pull/725).
+
+[^proof]: [Cue logs, recordings and the peak chart](https://github.com/johnnyhuy/openyr/tree/768ce34e69b11a2f688ef2741063f7fa2a15112f/proof/weapon-report-sight).

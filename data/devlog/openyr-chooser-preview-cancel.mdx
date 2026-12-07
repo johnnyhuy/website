@@ -1,0 +1,40 @@
+---
+title: 'OpenYR Will Not Use a Map Preview That Arrived Late'
+summary: 'Choosing another Battle map cancels the preview already rendering. The old result cannot publish, and Use Map stays off until the replacement preview finishes.'
+date: '2026-12-07T17:28:11+11:00'
+tags: ['OpenYR', 'Rust', 'Loading']
+draft: false
+icon: RefreshCw
+---
+
+[OpenYR](https://github.com/johnnyhuy/openyr) already ignored a Battle preview for a map I had left. The worker still finished that picture, and it was the only preview worker, so the map I had just selected waited on an image the menu was going to throw away.[^issue]
+
+Changing the row, closing the chooser or accepting a map now sets a stop flag on that job and keeps the slot until the worker returns. A late success does not become the thumbnail, and a late error does not become the chooser error. Returning to the same row still needs a new render. Use Map stays disabled until that replacement arrives.[^fix]
+
+The regression drives both the row change and the close-and-reopen path with a stand-in worker, then lets the real loader paint the current map. In a separate Linux run with authored maps, the large preview was still pending when the selection moved to the quick thumbnail. Use Map turned on only after that thumbnail was ready, and Skirmish kept it.[^proof]
+
+<Image
+  src="/images/devlog/chooser-preview-pending.webp"
+  alt="Battle map chooser with Large authored terrain selected, a black preview labelled Loading map preview, and Use Map dimmed."
+  width={816}
+  height={616}
+/>
+
+_Authored Linux chooser while the large map preview is still rendering. Use Map is off._[^proof]
+
+<Image
+  src="/images/devlog/chooser-preview-ready.webp"
+  alt="The same chooser with Quick thumbnail selected, an amber preview square, and Use Map shown in yellow."
+  width={816}
+  height={616}
+/>
+
+_The quick thumbnail after its own preview finished. Use Map is on. This is a different row, not the late result of the first render._[^proof]
+
+A file read or image decode can still finish its current call before the next cancellation checkpoint. I have not timed this on a physical Mac or against a retail install.[^fix]
+
+[^issue]: [The chooser was holding its only preview worker](https://github.com/johnnyhuy/openyr/issues/722).
+
+[^fix]: [OpenYR chooser cancellation patch and regression](https://github.com/johnnyhuy/openyr/pull/723).
+
+[^proof]: [Linux chooser frames and the controlled trace](https://github.com/johnnyhuy/openyr/tree/9c3a33f6043d9e911ae72934649755f40094da05/proof/chooser-preview-cancel).
