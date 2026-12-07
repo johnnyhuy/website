@@ -1,0 +1,32 @@
+---
+title: 'The Slave Miner Deploys Into a Refinery'
+summary: "OpenYR deploys a Yuri Slave Miner into a 2x2 refinery that keeps the miner's health fraction, satisfies PROC, and does not expand the base."
+date: '2026-12-08T08:38:54+11:00'
+tags:
+  - OpenYR
+  - Simulation
+  - Rules
+draft: false
+icon: Workflow
+---
+
+Deploy in [OpenYR](https://github.com/johnnyhuy/openyr) used to accept a construction yard only. Yuri's Slave Miner, `SMIN`, is not that vehicle. Its rules say `DeploysInto=YAREFN`, and `YAREFN` has no `Refinery=yes`. It does have `ResourceDestination=yes`, `BaseNormal=no` and a 2 by 2 foundation.[^rules]
+
+`ResourceDestination=yes` now counts as a refinery role, next to `Refinery=yes`. The deploy command accepts a player-owned tracked vehicle when the structure's role is a construction yard or a refinery and the footprint is clear. A combat building, war factory, barracks or harvester is refused. The placed structure keeps the vehicle's health fraction, with a floor of one hit point. In the unit fixture a half-strength miner becomes a refinery at 1000 of 2000. `BaseNormal=no` means that refinery does not anchor the next building. The placed event still carries the miner's kind. The retail sound test expects `DeploySound=SlaveMinerDeploy` and decodes sample `vsladepa` at 22050 Hz.[^deploy]
+
+```mermaid
+flowchart TD
+  A["Player deploys a vehicle"] --> B{"DeploysInto is a yard or refinery?"}
+  B -->|No| C["Vehicle stays"]
+  B -->|Yes| D{"Footprint clear?"}
+  D -->|No| C
+  D -->|Yes| E["Place it at the health fraction"]
+```
+
+On `EB1` the authored check blocks a miner sitting on an occupied site, then deploys one extra owned `YAREFN` on a clear 2 by 2. That building alone satisfies `PROC`, and it does not extend the build radius. The save reloads. The retail skirmish, slave gathering and mind control stay open. The hosted test on the merge passed.[^ci]
+
+[^rules]: [YAREFN is a resource destination, not Refinery=yes](https://github.com/johnnyhuy/openyr/blob/a9b793774453beeedfdd55166503d2825bad9bf3/crates/yr-rules/tests/retail.rs).
+
+[^deploy]: [Deploy accepts a refinery and keeps the health fraction](https://github.com/johnnyhuy/openyr/pull/747).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/47927039969).

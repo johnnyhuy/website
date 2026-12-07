@@ -1,0 +1,23 @@
+---
+title: 'The macOS Bundle Launcher Is a Mach-O'
+summary: 'OpenYR.app used to start through a shell script. The launcher is now a second executable that forwards arguments and keeps the same Finder logs.'
+date: '2026-12-08T05:58:06+11:00'
+tags:
+  - OpenYR
+  - Packaging
+  - macOS
+draft: false
+icon: Package
+---
+
+The [OpenYR](https://github.com/johnnyhuy/openyr) Mac bundle kept a shell script at `Contents/MacOS/launch-openyr`. It rotated `~/Library/Logs/OpenYR/openyr.log` and then replaced itself with the engine. `lipo` and codesign were looking at a script, not a Mach-O.[^bundle]
+
+The packager now builds a second binary and copies that into the same path. On macOS it executes the sibling `openyr` with the arguments it received. When `HOME` is set and the log directory can be created, it still renames the current log to `previous.log` and sends both stdout and stderr there. If the directory cannot be created, the engine inherits the existing output. Any other operating system prints a line and exits 1. No game data is copied into the bundle.[^launcher]
+
+The required test passed on the pull request head, and that head shares its tree with the merge. The push of the merge itself finished as `startup_failure` with no jobs, which is a separate Actions incident and not a failed package check. Developer ID signing, notarisation and a quarantined Finder launch stay open.[^open]
+
+[^bundle]: [Apple's placement rules for bundle executables](https://developer.apple.com/documentation/bundleresources/placing-content-in-a-bundle).
+
+[^launcher]: [The native launcher and the package check](https://github.com/johnnyhuy/openyr/pull/742).
+
+[^open]: [A downloadable signed Mac build is still open](https://github.com/johnnyhuy/openyr/issues/685).

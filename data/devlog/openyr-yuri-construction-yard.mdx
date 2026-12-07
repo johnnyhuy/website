@@ -1,0 +1,23 @@
+---
+title: "Yuri's Construction Vehicle Deploys Into Its Yard"
+summary: 'OpenYR now deploys a Yuri construction vehicle into one owned 4x4 yard. A blocked footprint leaves the vehicle in place, and the original footprint comparison stays open.'
+date: '2026-12-08T07:38:00+11:00'
+tags:
+  - OpenYR
+  - Simulation
+  - Regression Testing
+draft: false
+icon: Bug
+---
+
+Allied and Soviet construction vehicles in [OpenYR](https://github.com/johnnyhuy/openyr) already deploy into their yards. Yuri's `PCV` was not on that country check. The same deploy order now includes Yuri, and `DeploysInto` still names the structure.[^order]
+
+On a retail `EB1` map the test finds the starting `PCV`, refuses a deploy whose 4x4 footprint is already occupied, then deploys on clear land. The vehicle is gone, one more owned `YACNST` stands at that site, and the saved match reloads. The starting yard is 4 by 4. The hosted test passed on the pull request head, and that head shares its tree with the merge. I have not compared the cell or the health handoff with the original game.[^test]
+
+The slave miner is not this yard vehicle. A later change deploys it into the Yuri refinery instead. Gathering, mind control and the original deploy anchor stay open.[^open]
+
+[^order]: [The deploy order already rechecked the yard footprint](https://github.com/johnnyhuy/openyr/pull/700).
+
+[^test]: [Yuri's construction vehicle deploys into YACNST](https://github.com/johnnyhuy/openyr/pull/743).
+
+[^open]: [Original construction-vehicle deployment is still open](https://github.com/johnnyhuy/openyr/issues/693).

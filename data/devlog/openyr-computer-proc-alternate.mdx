@@ -1,0 +1,36 @@
+---
+title: 'The Computer Queue Can Use a Slave Miner'
+summary: 'OpenYR now lets a live owned Slave Miner satisfy the computer PROC group. Other prerequisites stay on buildings, and a compatibility fingerprint keeps the old building-only gate.'
+date: '2026-12-08T07:51:47+11:00'
+tags:
+  - OpenYR
+  - Production
+  - Simulation
+draft: false
+icon: Wrench
+---
+
+The player sidebar in [OpenYR](https://github.com/johnnyhuy/openyr) already treated a live owned unit named by `PrerequisiteProcAlternate` as `PROC`. The computer queue did not. It still required an owned building in every prerequisite group, so destroying the computer's refinery closed vehicle production even when that computer owned a Slave Miner.[^player]
+
+A new match now records unit alternatives only for a group whose token is `PROC`, and only when the alternate list is non-empty. The queue opens when an owned building in the group exists, or a living unit of one of those kinds belongs to the computer. Neutral, enemy and destroyed units stay closed. `POWER` and every other group still look at buildings. The War Factory requirement is unchanged: losing the factory closes the vehicle queue even when the miner counts.[^fix]
+
+```mermaid
+flowchart TD
+  A["Computer PROC group"] --> B{"Owned building in the group?"}
+  B -->|Yes| C["Vehicle queue can open"]
+  B -->|No| D{"Live unit owned by the computer?"}
+  D -->|Yes| C
+  D -->|No| E["Vehicle queue stays closed"]
+```
+
+A save taken after that setup restores the same choices. The compatibility fingerprint used by older setup keys clears those unit alternatives, and the authored pre-fix setup and state hashes still match. On that restored computer, an owned miner does not open the vehicle queue.[^proof]
+
+The check is an authored rules fixture. It is not a retail match, and it does not compare the original game. The hosted test on the merge passed.[^ci]
+
+[^player]: [Player production already accepted the alternate](https://github.com/johnnyhuy/openyr/pull/740).
+
+[^fix]: [Computer production honours the same alternate](https://github.com/johnnyhuy/openyr/pull/745).
+
+[^proof]: [The computer queue, the factory gate and the old fingerprint](https://github.com/johnnyhuy/openyr/blob/abcf08c6ba2a4712d65e32d955590d962e60b8d9/crates/yr-app/src/hover_feedback/tests/ownership/mobile_proc.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/47917466044).
