@@ -1,0 +1,32 @@
+---
+title: 'FastAPI Uses the Same Provider Fallback'
+summary: 'The OpenGateway HTTP server now shares the bridge fallback. A retryable failure can switch provider before the first frame. Any other upstream HTTP status is a 502 from the primary.'
+date: '2026-12-08T08:28:28+11:00'
+tags:
+  - OpenGateway
+  - Providers
+  - HTTP
+draft: false
+icon: Workflow
+---
+
+The Mojo bridge in [OpenGateway](https://github.com/echohello-dev/opengateway) already stopped falling back once a stream had sent a frame. The FastAPI server was still calling one provider itself. Chat and streaming now go through the same helpers, after the route has chosen a primary module and an optional fallback.[^bridge]
+
+An unknown model is still HTTP 400. A route whose primary has no API key is still HTTP 503. A retryable failure is an upstream status of 500 or above, a 429, or a connect, read, write, pool or protocol error. The helper tries the fallback once. A different upstream HTTP status does not switch provider. FastAPI turns that into HTTP 502. If the fallback is missing, or it fails as well, the result is also 502.[^server]
+
+```mermaid
+flowchart TD
+  A["Upstream error"] --> B{"5xx, 429, or a connect error?"}
+  B -->|No| C["502 from the primary"]
+  B -->|Yes| D{"A stream frame was already sent?"}
+  D -->|Yes| E["End that stream"]
+  D -->|No| F["Try the fallback once"]
+```
+
+A stream that fails before its first frame can still switch. A failure after that frame is logged, the primary is closed, and the response ends with `data: [DONE]` rather than a second provider's bytes. The new tests drive this with a mock transport. They cover 503, 429, a connect error, a 400, an exhausted fallback, and both sides of the first frame. The Python checks passed on the merge. The Mojo job is still marked informational, so a green check there is not a compiled Mojo binary.[^tests]
+
+[^bridge]: [Fallback already stopped after the first frame](https://github.com/echohello-dev/opengateway/pull/52).
+
+[^server]: [FastAPI chat and streaming use that fallback](https://github.com/echohello-dev/opengateway/pull/62).
+
+[^tests]: [Mock fallback cases](https://github.com/echohello-dev/opengateway/blob/6eb0d91fdabcf3d542088031cd6b02179db6fe0e/tests/test_provider_fallback.py).

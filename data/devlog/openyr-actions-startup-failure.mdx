@@ -1,0 +1,27 @@
+---
+title: 'A Required Workflow Finished With No Jobs'
+summary: 'GitHub completed an OpenYR push as startup_failure with zero jobs and refused a rerun. The workflow file matched a green run, and a later run of that same file passed.'
+date: '2026-12-08T07:34:35+11:00'
+tags:
+  - OpenYR
+  - GitHub Actions
+  - CI
+draft: false
+icon: Bug
+---
+
+The required CI workflow for [OpenYR](https://github.com/johnnyhuy/openyr) completed on `a6cd72b` as `startup_failure`. The jobs API returned an empty list. A rerun was refused with the message that the run cannot be rerun and that its workflow file may be broken.[^run]
+
+The workflow file blob is `92de30ab397d43886bec71d80ea0c81ea7ad7db4` on that commit, on the previous green main run, and on the next green main run. Nothing in `.github/workflows/ci.yml` changed between them. GitHub did not attach a job log or a runner annotation to the empty run. A later push of the same file started jobs and the required test passed. I do not have a cause for the empty attempt. The useful check was the blob, not the rerun error.[^later]
+
+```mermaid
+flowchart TD
+  A["Push starts the required workflow"] --> B["startup_failure, zero jobs"]
+  B --> C["Rerun refused"]
+  C --> D{"Workflow blob matches a green run?"}
+  D -->|Yes| E["A later run of that file passed"]
+```
+
+[^run]: [The empty main run, and the note that records the refused rerun](https://github.com/johnnyhuy/openyr/issues/744).
+
+[^later]: [The same workflow file on the next green main run](https://github.com/johnnyhuy/openyr/actions/runs/47917466044).
