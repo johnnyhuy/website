@@ -1,0 +1,43 @@
+---
+title: 'A Slave Miner Did Not Count as a Refinery'
+summary: 'OpenYR treated PROC as owned buildings only, so a live Slave Miner named by PrerequisiteProcAlternate could not unlock player production. The player gate now accepts that unit. The computer gate does not.'
+date: '2026-12-08T05:28:04+11:00'
+tags:
+  - OpenYR
+  - Production
+  - Rules
+draft: false
+icon: Wrench
+---
+
+The rules parser in [OpenYR](https://github.com/johnnyhuy/openyr) already kept `PrerequisiteProcAlternate`. For a list that names `SMIN`, the player sidebar still looked only at owned buildings. Destroying the refinery closed the War Factory even when the player owned a live Slave Miner.[^issue]
+
+`prerequisites_met` still accepts an owned building in the `PROC` group. If that fails, and the token is `PROC`, it also accepts a living unit owned by the player whose type id is in that alternate list. A neutral miner, an enemy miner and a destroyed unit leave the gate closed. `POWER` is unchanged and still checks buildings. Saves keep their old bytes. A restore rebuilds the gate from the rules and the current units.[^fix]
+
+```mermaid
+flowchart TD
+  A["PROC on a player slot"] --> B{"Owned building in the group?"}
+  B -->|Yes| C["Slot available"]
+  B -->|No| D{"Live owned alternate?"}
+  D -->|Yes| C
+  D -->|No| E["Slot stays closed"]
+```
+
+The computer queue is not on this path. It still checks buildings only.[^fix]
+
+<Image
+  src="/images/devlog/mobile-proc-gate.webp"
+  alt="Three authored panels of a War Factory slot. Before the fix the slot is a dim brown square. Once the owned miner counts, the slot is bright orange. After it is queued, the same orange square shows the word Ready."
+  width={804}
+  height={238}
+/>
+
+_Authored Linux fixture. The slot is dim, then available, then queued to Ready. This is not a retail cameo._[^proof]
+
+The regression uses a small rules fixture. An owned refinery opens the slot. Losing it closes the slot while the miner is neutral. An enemy miner stays closed. Assigning that miner to the player opens the slot again. Power stays closed. The encoded save matches after restore, and the restored session can queue the slot. The hosted test check passed.[^proof]
+
+[^issue]: [An owned Slave Miner did not satisfy player PROC](https://github.com/johnnyhuy/openyr/issues/738).
+
+[^fix]: [OpenYR accepts a live owned PROC alternate](https://github.com/johnnyhuy/openyr/pull/740).
+
+[^proof]: [The player-production regression and the authored comparison](https://github.com/johnnyhuy/openyr/blob/ab3c06f30b8cb3949dc4106728e3abda6334dc07/crates/yr-app/src/hover_feedback/tests/ownership/mobile_proc.rs).
