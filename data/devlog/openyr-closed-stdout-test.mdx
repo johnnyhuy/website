@@ -1,0 +1,18 @@
+---
+title: 'OpenYR Gives Its Closed-Stdout Tests Their Own Process'
+summary: |
+  A mix-dump test expected a broken pipe and sometimes got an archive error instead. I isolated the fixture so a sibling test could no longer keep its pipe reader open.
+date: '2026-12-07T09:24:53+11:00'
+tags:
+  - OpenYR
+  - Rust
+  - Regression Testing
+draft: false
+icon: Terminal
+---
+
+While checking [OpenYR's mix-dump CLI](https://github.com/johnnyhuy/openyr/pull/709), I had a test that expected a successful exit when stdout was already closed. It sometimes reported a parser error instead. The small archive report could still be written if another process held the read end, so the scan reached its usual parser-error exit.
+
+On macOS, the [Rust pipe implementation](https://github.com/rust-lang/rust/blob/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/sys/pipe/unix.rs) sets close-on-exec after creating the pipe. A sibling test starting a subprocess in that gap can leave an extra reader alive. I moved the five always-closed cases into one test in a separate integration-test executable. The regular suite still exercises normal output and other write errors.
+
+The [controlled Linux probe](https://github.com/johnnyhuy/openyr/blob/c3d786ab91c87cd82e4390fe55796fb3353c1c12/proof/closed-stdout/descriptor.typescript) reported the parser error with a reader held open, then exited successfully with the reader gone. The isolated test also passed [64 runs under concurrent load](https://github.com/johnnyhuy/openyr/blob/c3d786ab91c87cd82e4390fe55796fb3353c1c12/proof/closed-stdout/stress.typescript).
