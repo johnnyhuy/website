@@ -1,0 +1,21 @@
+---
+title: 'Function Calls Were Being Returned as Empty Text'
+summary: 'OpenGateway rebuilt a non-streaming tool call as an assistant text message, so the tool_calls array never reached the client. The completion now copies that array and leaves content null.'
+date: '2026-12-07T23:01:32+11:00'
+tags:
+  - OpenGateway
+  - Python
+  - Tools
+draft: false
+icon: Workflow
+---
+
+A non-streaming completion in [OpenGateway](https://github.com/echohello-dev/opengateway) kept only `content`. When a mock model answered with a function call, that field was null and the call lived in `tool_calls`. The gateway dropped the array and sent an assistant message with no call in it.[^issue]
+
+A [chat completion message](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) can carry `tool_calls` while `content` is null, with `finish_reason` set to `tool_calls`. `OpenAIProvider.chat` now copies a list of tool-call objects and keeps null content when the body is not text. FastAPI and the Mojo bridge both send that message. An ordinary text completion still omits `tool_calls`. The streaming decoder is unchanged. It already forwards upstream frames rather than rebuilding them.[^fix]
+
+The regression posts one tool to a mock upstream and checks both servers. The client receives the same call id, name and arguments, `content` is null, and the upstream request was not streamed. No live provider was called.[^fix]
+
+[^issue]: [Non-streaming tool calls never left the adapter](https://github.com/echohello-dev/opengateway/issues/57).
+
+[^fix]: [OpenGateway tool_calls on non-streaming completions](https://github.com/echohello-dev/opengateway/pull/58).
