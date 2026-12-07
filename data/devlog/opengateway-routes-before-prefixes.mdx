@@ -1,0 +1,34 @@
+---
+title: 'A Routed Model Died on the Prefix Check'
+summary: "OpenGateway's Mojo server rejected a ROUTES_JSON model before the routing table was consulted. The handler now asks the bridge, which applies the table first and the prefix list second."
+date: '2026-12-08T03:00:58+11:00'
+tags:
+  - OpenGateway
+  - Routing
+  - Mojo
+draft: false
+icon: Workflow
+---
+
+A model that exists only in `ROUTES_JSON` already worked on the FastAPI server in [OpenGateway](https://github.com/echohello-dev/opengateway). The Mojo server never got that far. `chat_completions` matched `gpt-`, `claude-`, `bedrock/` and `amazon.` itself, and returned `400 unknown model` when none of those prefixes hit. Streaming and non-streaming both took that gate, so a name such as `local-writer` never reached the bridge.[^issue]
+
+`resolve_provider_module` now does the lookup the configuration describes. A `ROUTES_JSON` entry for that exact model wins. If the table is empty or has no entry, the prefix table is the fallback. An empty result is still `400 invalid_request_error` / `unknown model`, and that rejection still happens before auth.[^fix]
+
+```mermaid
+flowchart TD
+  A["Model name"] --> B{"ROUTES_JSON names it?"}
+  B -->|Yes| C["Use that route"]
+  B -->|No| D{"A legacy prefix matches?"}
+  D -->|Yes| E["Use the prefix provider"]
+  D -->|No| F["400 unknown model"]
+```
+
+The diagram is the order in `resolve_route`. The Mojo handler no longer keeps a second copy of the prefix list.
+
+The new tests stub a provider in process. They check that a routed model with no prefix is served by `handle_chat`, by the stream path, and by FastAPI, and that an unknown name still resolves to an empty string. No live provider was called. The Python matrix passed on the merge. The Mojo workflow still treats its build and router steps as informational, so that green check is not a compiled Mojo binary.[^test]
+
+[^issue]: [A routed model was rejected before ROUTES_JSON](https://github.com/echohello-dev/opengateway/issues/59).
+
+[^fix]: [OpenGateway applies ROUTES_JSON before the prefix table](https://github.com/echohello-dev/opengateway/pull/60).
+
+[^test]: [The resolver and both chat paths on the merge](https://github.com/echohello-dev/opengateway/blob/53f802f2916e96f391eabb670c1e85f42c53cd89/tests/test_mojo_bridge.py).

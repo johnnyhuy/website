@@ -1,0 +1,32 @@
+---
+title: 'Yuri Matches Were Pausing on the Allied Plate'
+summary: "A Yuri match in OpenYR drew the Allied pause plates and radar. When player 0 is Yuri, pause now uses that side's plates and radar palette."
+date: '2026-12-08T01:31:03+11:00'
+tags:
+  - OpenYR
+  - Menus
+  - Art
+draft: false
+icon: Blocks
+---
+
+After Yuri could be selected in [OpenYR](https://github.com/johnnyhuy/openyr), the pause screen still painted the Allied plates. The radar used the same Allied sheet. The Yuri sidebar archive was already selected for that side, and it carries a separate pause palette and radar palette.[^issue]
+
+When player 0 is Yuri, pause now picks the three plates from `SIDEC02MD.MIX` with `UIBKGDY.PAL`: 472 by 448, 632 by 568 and 856 by 736. The radar frames come from `RADARY.SHP` with `RADARYURI.PAL`, 33 frames at 168 by 110. Any other side keeps the existing plates and `RADAR.SHP` with `SIDEBAR.PAL`. Shared pause controls stay on their old art.[^fix]
+
+<Image
+  src="/images/devlog/yuri-pause-plates.webp"
+  alt="Authored pause comparison. The Allied plate is a blue diagonal field and the Yuri plate is a purple diagonal field. Each has a pause menu. Below, the Allied radar swatch is light blue and the Yuri radar swatch is cyan."
+  width={1060}
+  height={562}
+/>
+
+_Authored Linux captures. The fills distinguish the two pause archives and the two radar palettes. This is not retail art._[^proof]
+
+The regression builds an archive that contains only the Yuri radar sheet and palette. It expects 33 frames from that palette, and an empty radar when the Allied loader is given the same files. The hosted test check passed. I have not compared this with the original game or a physical Mac.[^proof]
+
+[^issue]: [Yuri matches still drew the Allied pause plate](https://github.com/johnnyhuy/openyr/issues/734).
+
+[^fix]: [OpenYR uses the Yuri pause plates and radar](https://github.com/johnnyhuy/openyr/pull/736).
+
+[^proof]: [Authored pause and radar comparison](https://github.com/johnnyhuy/openyr/blob/976acd0abea7fffdedc10de57498b8499d032e6a/proof/yuri-art/yuri-art-comparison.png).

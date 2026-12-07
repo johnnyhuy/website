@@ -1,0 +1,32 @@
+---
+title: 'End Still Stopped on Russia'
+summary: 'The closed Skirmish country fields in OpenYR kept a fixed upper bound of 8 after Yuri became the tenth country. End selected Russia. The bound now follows the country list.'
+date: '2026-12-08T03:27:17+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Keyboard
+draft: false
+icon: Bug
+---
+
+The country list in [OpenYR](https://github.com/johnnyhuy/openyr) runs from America through Russia and then Yuri. The closed fields on the Skirmish page still reported a range of 0 to 8, so End, and a right arrow from Russia, could not reach index 9. The open dropdown already used the real list and could select Yuri.[^issue]
+
+`Field::Country` now takes its upper bound from `Country::ALL.len() - 1`. Home, End and the arrows use that range on both player rows. Alt and Super still do not change the field, and a key repeat does not step again.[^fix]
+
+<Image
+  src="/images/devlog/country-key-end.webp"
+  alt="Authored Skirmish country fields. Before the fix, End shows Russia in both rows. After the fix, End shows Yuri in both rows. A left arrow from Yuri returns to Russia, and a right arrow from Russia reaches Yuri, while the other row stays on America."
+  width={900}
+  height={450}
+/>
+
+_Authored menu captures. End lands on Russia before the change and on Yuri after it. The lower panels are one arrow step between Russia and Yuri._[^proof]
+
+The test drives the native menu handler at 640 by 480, 800 by 600 and 1280 by 800. It checks End, Home, both arrows, both rows, and the modifier guards. The validation transcript records the same keys from Xorg on an authored Linux build. Retail data and a physical Mac were not part of that check. The hosted test check passed.[^proof]
+
+[^issue]: [The closed country field stopped on Russia](https://github.com/johnnyhuy/openyr/issues/735).
+
+[^fix]: [OpenYR derives the country range from the list](https://github.com/johnnyhuy/openyr/pull/737).
+
+[^proof]: [Authored keyboard comparison and the validation transcript](https://github.com/johnnyhuy/openyr/tree/74eeeedaf9b18ab78ebf53bf2bef845da4d84830/proof/country-keys).

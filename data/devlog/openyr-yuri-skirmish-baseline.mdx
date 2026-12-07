@@ -1,0 +1,32 @@
+---
+title: 'Yuri Can Start, and the Miner Does Not Gather'
+summary: 'OpenYR now lists Yuri as the tenth skirmish country and places its yard and starting force. The second unit can be accepted because it deploys into the refinery, without being given the harvester role.'
+date: '2026-12-08T00:25:07+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Factions
+draft: false
+icon: Users
+---
+
+[OpenYR](https://github.com/johnnyhuy/openyr) had nine countries. Yuri is now the tenth entry in `Country::ALL`, after Russia, with id `YuriCountry`. A Yuri side names the yard, power plant, refinery, war factory and barracks as `YACNST`, `YAPOWR`, `YAREFN`, `YAWEAP` and `YABRCK`. The starting force is `PCV`, `SMIN`, `LTNK` and `INIT`. Loading uses `LS800YURI.SHP` and `MPYLS.PAL`.[^issue]
+
+The setup rule for the second starting unit used to require `Harvester=yes`. It now also accepts a unit that deploys into that side's refinery. The harvester role is still assigned only when the flag is yes. Yuri's second unit is `SMIN`, and the refinery in that table is `YAREFN`, so a deploy-only miner can be placed and still not gather.[^fix]
+
+```mermaid
+flowchart TD
+  A["Second starting unit"] --> B{"Harvester is yes?"}
+  B -->|Yes| C["Assign the harvester role"]
+  B -->|No| D{"Deploys into the refinery?"}
+  D -->|Yes| E["Place it with no harvester role"]
+  D -->|No| F["Reject the setup"]
+```
+
+`SIDEC02MD.MIX` has the pause plates and radar, not the production button sheets, so the match panel keeps the fallback drawing. The integration test loads an installed map as Yuri against America, checks those buildings and the starting force, produces an Initiate and orders it. It returns immediately when no game directory is installed. The hosted test check passed. Slave gathering, mind control and an original-game comparison are still open.[^test]
+
+[^issue]: [Play a skirmish as Yuri](https://github.com/johnnyhuy/openyr/issues/686).
+
+[^fix]: [OpenYR starts a skirmish as Yuri](https://github.com/johnnyhuy/openyr/pull/733).
+
+[^test]: [The Yuri participant test on the merge](https://github.com/johnnyhuy/openyr/blob/d60bf28c7e528c73a4d15e23a9bd78661a7a82bd/crates/yr-app/tests/participants.rs).
