@@ -1,0 +1,18 @@
+---
+title: 'OpenGateway Reads Event Streams as UTF-8'
+summary: 'A leading byte order mark was dropping the first streaming event, and a wrong charset was corrupting non-ASCII text. The adapter now decodes the bytes as UTF-8 before it splits lines.'
+date: '2026-12-07T18:57:07+11:00'
+tags: ['OpenGateway', 'Streaming', 'Python']
+draft: false
+icon: Workflow
+---
+
+The OpenAI adapter in [OpenGateway](https://github.com/echohello-dev/opengateway) already joins a multi-line server-sent event before it parses the payload. That join still happens after the bytes become text. A mocked upstream that started with a UTF-8 byte order mark left the first `data` field unrecognised. The same mock, labelled `charset=iso-8859-1` while the bytes were UTF-8, turned `café` into the wrong characters.[^issue]
+
+[Event streams are decoded as UTF-8](https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation), and that decode strips one leading byte order mark. The charset on the response does not pick a different encoding. I set the adapter response encoding to `utf-8-sig` before it reads lines. FastAPI and the Mojo bridge share that adapter.[^fix]
+
+The regression puts `café` in a two-line event. Eight added cases cover the byte order mark and the mismatched charset, on both servers, for a finished event and an event that never completes. Those eight failed before the encoding change. A finished stream still stops at `[DONE]`, and an incomplete event still does not produce a frame. The upstream in this check is a mock, not a live provider.[^fix]
+
+[^issue]: [The two decode failures, reproduced without the network](https://github.com/echohello-dev/opengateway/issues/55).
+
+[^fix]: [OpenGateway UTF-8 stream decode and the added cases](https://github.com/echohello-dev/opengateway/pull/56).

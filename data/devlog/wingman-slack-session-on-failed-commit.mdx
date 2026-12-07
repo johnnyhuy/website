@@ -1,0 +1,18 @@
+---
+title: 'Wingman Releases the Slack Session When a Write Fails'
+summary: 'A failed commit used to leave the database session open. The store path now closes it either way, and the direct message is still queued.'
+date: '2026-12-07T13:20:35+11:00'
+tags: ['Wingman', 'Slack', 'Python']
+draft: false
+icon: Wrench
+---
+
+[Wingman](https://github.com/echohello-dev/wingman) already logs a storage error and queues the reply when saving a Slack message fails. The session was closed only after a successful commit, so a failed write could keep holding a database connection.[^issue]
+
+The store path now opens the session with a context manager and commits inside that block. Leaving the block closes the session when the commit raises, as well as when it succeeds. The listener still logs the storage error and continues to the queue.[^fix]
+
+The offline direct-message test forces that commit to raise. It then checks that the session is no longer in a transaction, that the storage error was logged, and that the question was still submitted to the mocked engine. The failure does not post back to Slack. I have not run this against a live workspace.[^fix]
+
+[^issue]: [Close the session after a failed Slack message write](https://github.com/echohello-dev/wingman/issues/115).
+
+[^fix]: [Wingman session cleanup and the offline regression](https://github.com/echohello-dev/wingman/pull/116).
