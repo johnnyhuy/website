@@ -1,0 +1,23 @@
+---
+title: 'OpenGateway Stops Falling Back After the First Frame'
+summary: |
+  A retryable provider failure could put two providers' output into one response. I tested both sides of the first streaming frame and kept fallback available before it.
+date: '2026-12-07T10:57:45+11:00'
+tags:
+  - OpenGateway
+  - Streaming
+  - Regression Testing
+draft: false
+icon: Workflow
+---
+
+While testing [OpenGateway's Mojo bridge](https://github.com/echohello-dev/opengateway/pull/52), I found that a retryable failure could append a fallback provider's output to a response that already contained a frame from the primary. The exception handler covered the whole stream, including errors raised while reading the remaining frames.
+
+I made the first frame the cutoff for fallback. The [loopback HTTPS check](https://github.com/echohello-dev/opengateway/pull/52#local-https-proof) made the difference visible in both the response and the upstream request log.
+
+| Mock primary failure | What the client received         |
+| -------------------- | -------------------------------- |
+| Before any frame     | Fallback frames, then `[DONE]`   |
+| After one frame      | The primary frame, then `[DONE]` |
+
+Both responses had HTTP 200. The second contacted only the primary, and the bridge logged the upstream failure. In this path, `[DONE]` marks the end of the stream even if the answer was cut short. The regression checks the frames as well as the status.
