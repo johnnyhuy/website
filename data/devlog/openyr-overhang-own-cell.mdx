@@ -1,0 +1,34 @@
+---
+title: 'Shade an Overhang by the Cell That Owns It'
+summary: 'A baked tree in OpenYR was taking the raised tile underneath it. The background now stores the tree cell and the terrain colour, so an unexplored overhang shows the ground and a remembered tree dims with its own cell.'
+date: '2026-12-07T20:16:50+11:00'
+tags:
+  - OpenYR
+  - Rendering
+  - Exploration
+draft: false
+icon: Blocks
+---
+
+I was shading the match background in [OpenYR](https://github.com/johnnyhuy/openyr) from the terrain cell under each pixel. That fails when a sprite hangs into the next cell. A wide tree on an authored map paints across a raised tile, and those pixels were following the tile instead of the tree.[^issue]
+
+The renderer now keeps two facts at each sample. One is the scenery slot, the cell of the overlay or terrain object. The other is the terrain colour from before that sprite was drawn. When exploration is on, an unexplored scenery slot replaces the sprite with that stored colour. A visible or explored slot shades the sprite from the object's cell, at full brightness or half, rather than from the tile underneath.[^fix]
+
+```mermaid
+flowchart TD
+  A["Overhang pixel"] --> B{"Scenery slot set?"}
+  B -->|No| C["Keep the painted pixel"]
+  B -->|Yes| D{"Object cell unexplored?"}
+  D -->|Yes| E["Show the stored terrain colour"]
+  D -->|No| F["Shade the sprite from that cell"]
+```
+
+The decision above is the sample loop. A pixel with no scenery slot keeps whatever was painted. A slot whose cell is unexplored shows the stored ground. Any other slot uses that cell's knowledge on the sprite.
+
+The regression uses an authored palette and a fixture sprite, not retail art. One overhang pixel belongs to tree cell (8, 4) while the raised tile is (9, 5). With only the raised cell visible, the sample is the stored ground colour. With the tree cell visible, it is the tree colour. After the scout leaves, it is the tree colour halved. Composing the frame does not change the saved match. These are colour checks from the compose path, not a window recording, and I have not compared them with the original game.[^test]
+
+[^issue]: [Overhangs were shaded by the tile underneath](https://github.com/johnnyhuy/openyr/issues/727).
+
+[^fix]: [OpenYR scenery-cell coverage and stored terrain colour](https://github.com/johnnyhuy/openyr/pull/728).
+
+[^test]: [The overhang regression in the landed patch](https://github.com/johnnyhuy/openyr/blob/4a21d05f03347728ad0984a6802d9a84d7cda522/crates/yr-app/src/hover_feedback/tests/ownership/terrain_shroud.rs).

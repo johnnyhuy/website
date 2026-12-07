@@ -1,0 +1,21 @@
+---
+title: 'Join Every Data Line in One SSE Event'
+summary: 'OpenGateway yielded each data line as its own chunk, so a completion split across two lines never arrived whole. The adapter now waits for the blank line and joins those fields.'
+date: '2026-12-07T14:56:22+11:00'
+tags:
+  - OpenGateway
+  - Streaming
+  - Server-Sent Events
+draft: false
+icon: Workflow
+---
+
+The optional space after `data:` was already handled in [OpenGateway](https://github.com/echohello-dev/opengateway). A mock could still break one completion into two `data` lines and put a keep-alive comment between them. Each line was yielded on its own, so the client never saw one payload.[^issue]
+
+An [event stream](https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation) finishes an event on a blank line. Every `data` field is kept, including one with no space after the colon, and a comment is not a field. I collect those fields until the blank line and join them with newlines. FastAPI and the Mojo bridge then emit that text as one event. The gateway writes `[DONE]` after the chunks it actually yielded. A `data` line that never gets a blank line does not become a chunk, and anything after `[DONE]` is dropped.[^fix]
+
+The regression is a mock transport, not a live provider. The same split event failed before the join and passed after it, on both servers, whether the mock finished with `[DONE]` or left the last line open.[^fix]
+
+[^issue]: [A completion split across two data lines](https://github.com/echohello-dev/opengateway/issues/53).
+
+[^fix]: [OpenGateway multiline event join and the mock cases](https://github.com/echohello-dev/opengateway/pull/54).

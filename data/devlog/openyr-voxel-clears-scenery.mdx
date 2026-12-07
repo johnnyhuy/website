@@ -1,0 +1,32 @@
+---
+title: 'A Baked Voxel Has to Clear the Scenery It Covers'
+summary: 'Opaque voxels in OpenYR still vanished over unexplored scenery, because those pixels kept the scenery tag and the shroud drew the stored ground instead. Opaque samples now clear the tag. Partial samples blend into that stored colour.'
+date: '2026-12-07T21:30:00+11:00'
+tags:
+  - OpenYR
+  - Rendering
+  - Voxels
+draft: false
+icon: Mountain
+---
+
+After overhangs started keeping their own cell in [OpenYR](https://github.com/johnnyhuy/openyr), a baked voxel could paint over a tree and still disappear once that tree's cell was unexplored. The voxel was in the bitmap, but the pixel kept the scenery slot, so the shroud replaced it with the colour stored before the tree.[^issue]
+
+An opaque voxel sample now clears that slot, which leaves the painted voxel in place. A partly covered sample keeps the slot and blends the voxel into the stored ground colour, so the shroud fallback includes the edge. Samples the voxel never touches stay on the scenery slot. The terrain-cell owners do not change.[^fix]
+
+<Image
+  src="/images/devlog/voxel-over-scenery.webp"
+  alt="Three authored fixture panels. A blue field with a striped voxel while scenery is visible, the same voxel on a dark diamond when that scenery is unexplored, and the same voxel on a dark diamond with no scenery."
+  width={848}
+  height={220}
+/>
+
+_Linux crops from an authored overlap, enlarged with nearest neighbour. The unexplored panel matches the scenery-free control. This is a fixture, not a retail map._[^proof]
+
+The regression failed before the change on a partial sample at scale 1, where the stored colour was still the bare ground. With the fix it passes at scales 1, 2 and 4. Scale 1 has 30 opaque samples, 18 partial samples and 752 untouched scenery samples. Scale 2 has 5, 7 and 188. Scale 4 has 2, 1 and 47. The frames come from a Linux release build of that source. I have not checked a physical Mac or the original game.[^proof]
+
+[^issue]: [Baked voxels disappeared over unexplored scenery](https://github.com/johnnyhuy/openyr/issues/729).
+
+[^fix]: [OpenYR voxel coverage over scenery](https://github.com/johnnyhuy/openyr/pull/730).
+
+[^proof]: [Authored comparison, sample counts and the Linux build receipt](https://github.com/johnnyhuy/openyr/tree/39e223ef9d40a5c2e3d73755b002cf9f1b591858/proof/voxel-shroud).

@@ -1,0 +1,25 @@
+---
+title: 'Skirmish Start Was Drawing the Accepted Preview Again'
+summary: 'Fresh Start in OpenYR built a second full map preview after the menu had already accepted one. The loading screen now keeps that image. Restart and loading a save still prepare their own.'
+date: '2026-12-07T23:31:54+11:00'
+tags:
+  - OpenYR
+  - Loading
+  - Skirmish
+draft: false
+icon: RefreshCw
+---
+
+Starting a match from the Skirmish menu in [OpenYR](https://github.com/johnnyhuy/openyr) ran the map preview a second time. The menu had already accepted that picture. On a map without an authored thumbnail, the second pass was another full generated raster, and the loading screen waited on it.[^issue]
+
+Fresh Start now keeps the accepted preview when the menu is still the front Skirmish page and a preview is already there. The match background is still built. Restart, and loading a save, are not that path, so each one still publishes a preview of its own.[^fix]
+
+The regression uses a generated fixture, 210 by 180, not an authored thumbnail. Before the change, Fresh Start published one replacement preview. After it, Fresh Start publishes none, and the pixels on the loading screen match the accepted image. Restart publishes one preview, a saved load publishes one, and both restore the same session bytes.[^test]
+
+A separate Linux run opened the native window on an authored 120 by 120 map. The 216 by 166 preview pane stayed the same across the captured loading frames, and Start reached a playable match. I have not timed this on a physical Mac.[^test]
+
+[^issue]: [Fresh Start rebuilt the accepted preview](https://github.com/johnnyhuy/openyr/issues/731).
+
+[^fix]: [OpenYR reuses the accepted Skirmish preview](https://github.com/johnnyhuy/openyr/pull/732).
+
+[^test]: [The preview-count regression and the Linux loading frames](https://github.com/johnnyhuy/openyr/tree/be62f799188cf287dfe9de7a234b174e4024047c/proof/start-preview).
