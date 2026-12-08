@@ -1,0 +1,33 @@
+---
+title: 'FastAPI Accepts the Shared Virtual Keys'
+summary: 'The OpenGateway FastAPI server accepted only its root key. Other bearer tokens now go through the same store lookup as the Mojo bridge, and the route still applies the key allow-list and token budget.'
+date: '2026-12-09T03:13:46+11:00'
+tags:
+  - OpenGateway
+  - Authentication
+  - FastAPI
+draft: false
+icon: Workflow
+---
+
+The FastAPI server in [OpenGateway](https://github.com/echohello-dev/opengateway) hashed the bearer token and compared it with the root key. Anything else was rejected. A comment in that path still described a database lookup that was not there.[^server]
+
+The root key stays a local compare, so that request does not read the store. Every other bearer token is passed to the bridge. The bridge hashes the token, checks its own in-process cache, and looks the hash up in the shared virtual key store. A stored key comes back as the same virtual-key object the route already knows, so a model outside the key's allow-list is still HTTP 403 and an exhausted token budget is still HTTP 429, before any provider is called. An unknown key is HTTP 401. If the store is missing, a non-root key is still 401 and the root key still authenticates. The copied key leaves team and organisation ids empty. The tests stub the store and a fake provider. This run does not call a live provider.[^lookup]
+
+```mermaid
+flowchart TD
+  A["Bearer token"] --> B{"Hash matches the root key?"}
+  B -->|Yes| C["Authenticate locally"]
+  B -->|No| D["Look the hash up in the shared store"]
+  D --> E{"Stored key?"}
+  E -->|No| F["Reject the token"]
+  E -->|Yes| G["Apply the allow-list and the budget"]
+```
+
+The new cases failed while the server accepted only the root key, and passed after the bridge lookup. The pull request records 100 pytest tests. Python 3.11, 3.12 and 3.13 passed on the merge, on both macOS and Ubuntu.[^ci]
+
+[^server]: [FastAPI already shares the provider fallback](https://johnnyhuy.com/devlog/opengateway-fastapi-fallback).
+
+[^lookup]: [Non-root keys resolve through the shared store](https://github.com/echohello-dev/opengateway/blob/bc41ad04820bd51c08c2177ca4960cd2793781c3/opengateway/auth.py).
+
+[^ci]: [Python matrix on the merge](https://github.com/echohello-dev/opengateway/actions/runs/48104179037), and [the shared-store lookup](https://github.com/echohello-dev/opengateway/pull/66).

@@ -1,0 +1,32 @@
+---
+title: 'A Saved Match Can Stop Mid-Read'
+summary: 'Cancelling an OpenYR menu load now checks while a saved match is read, before the file opens and between 64 KiB chunks, and drops the partial read before any save metadata is published.'
+date: '2026-12-09T01:29:33+11:00'
+tags:
+  - OpenYR
+  - Loading
+  - Saves
+draft: false
+icon: RefreshCw
+---
+
+Menu cancel in [OpenYR](https://github.com/johnnyhuy/openyr) already stopped while the simulation grid and the sprite bank were prepared. The saved-match file was still read to the end before those checks.[^earlier]
+
+The read now checks the same signal before the file is opened, after every 64 KiB, and once more before the header is parsed. A hit returns "Loading cancelled" and does not publish save metadata. A chunk that is already in flight can finish before the next check. The regular-file checks, metadata bounds and size limit still apply. A retry reads the same file again.[^read]
+
+```mermaid
+flowchart TD
+  A["Saved-match load"] --> B{"Cancel before the next 64 KiB?"}
+  B -->|Yes| C["Drop the partial read"]
+  B -->|No| D{"File finished?"}
+  D -->|No| B
+  D -->|Yes| E["Publish save metadata"]
+```
+
+The focused test uses a save larger than two chunks. On the parent build the worker published metadata before it observed Cancel. After the change it stops during the read, the file bytes are unchanged, and the retry encodes the same match. The required test on the merge passed. The pull request records a workspace run of 919 passed and 4 ignored, and a Linux window that cancelled a load and restored the same save hash. That window is not a physical Mac, and it is not the original game.[^ci]
+
+[^earlier]: [Sprite preparation can stop between art checks](https://johnnyhuy.com/devlog/openyr-sprite-prep-cancel).
+
+[^read]: [Saved-match reads check Cancel between chunks](https://github.com/johnnyhuy/openyr/blob/ef9782c26c674eb5e07a83c4c14c47f2796648b7/crates/yr-app/src/snapshot.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48084632567), and [saved-match read cancellation](https://github.com/johnnyhuy/openyr/pull/763).

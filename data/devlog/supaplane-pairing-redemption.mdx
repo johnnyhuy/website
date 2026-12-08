@@ -1,0 +1,32 @@
+---
+title: 'A Pairing Invitation Redeems Once'
+summary: 'Supaplane can reject a live pairing invitation that the caller has already redeemed. A missing or expired invitation still fails first, and this check does not record the redemption.'
+date: '2026-12-09T00:37:39+11:00'
+tags:
+  - Supaplane
+  - Pairing
+  - Protocol
+draft: false
+icon: Workflow
+---
+
+Starting a new pairing in [Supaplane](https://github.com/supaplane/supaplane) already rejects a missing invitation and one whose `expiresAt` is at or before the caller clock. Using that invitation once was left to the caller.[^gate]
+
+`redeemPairingInvitation` runs that check first. A missing or expired invitation keeps the same rejection, even when the expired id is already in the caller's redeemed set. A live id that is in the set is rejected as reused. A live id that is absent is accepted, and the function returns that id for the caller to record. It does not add the id to the set, and the set is not stored here. The relay session and the cipher stay outside this function.[^redeem]
+
+```mermaid
+flowchart TD
+  A["Parsed v2 offer"] --> B{"Invitation present and unexpired?"}
+  B -->|No| C["Keep the missing or expired rejection"]
+  B -->|Yes| D{"Id already redeemed?"}
+  D -->|Yes| E["Reject the reused invitation"]
+  D -->|No| F["Return the id for the caller to record"]
+```
+
+The new cases cover a first redemption, a live id already in the set, a missing invitation, and an expired id that is also in the set. Vitest on the merge passed. The pull request records 472 tests, 12 of them in the connection-offer file.[^ci]
+
+[^gate]: [A new pairing needs a live invitation](https://johnnyhuy.com/devlog/supaplane-pairing-invitation).
+
+[^redeem]: [Redeem a live invitation once](https://github.com/supaplane/supaplane/blob/dd27be92ee628adc3e9ca5ff54351c610521e2ff/packages/protocol/src/connection-offer.ts).
+
+[^ci]: [Vitest on the merge](https://github.com/supaplane/supaplane/actions/runs/48072956761), and [one-time redemption](https://github.com/supaplane/supaplane/pull/192).
