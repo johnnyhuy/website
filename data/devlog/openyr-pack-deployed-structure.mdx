@@ -1,0 +1,32 @@
+---
+title: 'A Deployed Structure Can Pack Back Up'
+summary: 'OpenYR can pack a player construction yard or refinery back into the vehicle named by UndeploysInto. The vehicle keeps the structure health fraction and stands on the footprint centre, unless that cell is blocked.'
+date: '2026-12-09T03:26:07+11:00'
+tags:
+  - OpenYR
+  - Simulation
+  - Rules
+draft: false
+icon: Wrench
+---
+
+Deploying a construction vehicle in [OpenYR](https://github.com/johnnyhuy/openyr) already rechecked the yard footprint and left a structure behind. Pressing D on that structure had no pack order.[^deploy]
+
+`UndeploysInto` now names the vehicle a structure packs into. The order applies to a living player construction yard or refinery. The vehicle stands on the centre cell of the footprint. That cell has to be passable for the vehicle, ignoring the structure itself, and no living ground unit can already be standing there. A flying unit does not block it. Health is the vehicle maximum multiplied by the structure's remaining fraction, and at least 1. The structure is removed, the vehicle can deploy again, and a non-empty `DeploySound` on the structure is the cue that plays. A repeated pack order consumes the structure once.[^pack]
+
+```mermaid
+flowchart TD
+  A["D on a player yard or refinery"] --> B{"UndeploysInto names a vehicle?"}
+  B -->|No| C["Leave the structure"]
+  B -->|Yes| D{"Centre cell open for that vehicle?"}
+  D -->|No| C
+  D -->|Yes| E["Replace the structure with the vehicle"]
+```
+
+The retail rules table maps the Yuri refinery to the slave miner, and the three construction yards to their construction vehicles. The session test packs that refinery when the centre cell is clear, keeps the refinery prerequisite on the packed miner, reloads the same match bytes, and deploys the miner again. The required test on the merge passed. I have not compared the cell or the health handoff with the original game. Slave gathering and mind control stay open.[^ci]
+
+[^deploy]: [The yard footprint is rechecked when a vehicle deploys](https://johnnyhuy.com/devlog/openyr-mcv-deployment).
+
+[^pack]: [A structure packs into the vehicle named by the rules](https://github.com/johnnyhuy/openyr/blob/36f5b9e67b498f9010f2171e1100731d30a5aca9/crates/yr-sim/src/lib.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48107977469), [packing a deployed structure](https://github.com/johnnyhuy/openyr/pull/764), and [the original deployment comparison, still open](https://github.com/johnnyhuy/openyr/issues/693).

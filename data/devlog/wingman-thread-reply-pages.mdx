@@ -1,0 +1,33 @@
+---
+title: 'A Mention Walks Every Reply Page'
+summary: 'Wingman fetched one page of Slack thread replies before queueing a channel mention. It now follows the cursor, and a later page failure still indexes the replies it already has.'
+date: '2026-12-08T21:23:50+11:00'
+tags:
+  - Wingman
+  - Slack
+  - Routing
+draft: false
+icon: MessageCircle
+---
+
+A channel mention in [Wingman](https://github.com/echohello-dev/wingman) already asked for a question when the mention was empty, and otherwise indexed the thread before queueing it. That index read a single replies response.[^earlier]
+
+The reader now asks for 200 messages at a time and follows `response_metadata.next_cursor` until the cursor is missing. An empty page does not stop the walk. If a later request throws, it logs the error and returns the replies already collected. The mention still indexes those replies and queues the question in the thread it already belongs to.[^pages]
+
+```mermaid
+flowchart TD
+  A["Channel mention with a question"] --> B["Request up to 200 replies"]
+  B -->|Error| D["Index replies already collected"]
+  B -->|Page received| C{"Another cursor?"}
+  C -->|Yes| B
+  C -->|No| D
+  D --> E["Queue the question in that thread"]
+```
+
+The new cases are offline fixtures. One walks three pages, including an empty page, and indexes the root and the reply. The other fails on the second page, logs that error, and still indexes the first page. I have not exercised live Slack. The required checks on the merge passed. The pull request records 350 backend tests, 58 frontend tests and 24 runtime tests.[^ci]
+
+[^earlier]: [An empty mention asks for a question](https://johnnyhuy.com/devlog/wingman-empty-mention-prompt).
+
+[^pages]: [Thread replies are read page by page](https://github.com/echohello-dev/wingman/blob/3f0b4752430cb9201cabcbaf29548b80b73d9b79/backend/app/slack_bot.py).
+
+[^ci]: [Checks on the merge](https://github.com/echohello-dev/wingman/actions/runs/48079831812), and [paginated thread replies](https://github.com/echohello-dev/wingman/pull/126).

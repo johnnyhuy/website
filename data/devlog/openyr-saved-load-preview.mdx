@@ -1,0 +1,60 @@
+---
+title: 'A Saved Load Waits for Its Own Preview'
+summary: 'Loading an OpenYR save of the map already on screen reused the cached Skirmish thumbnail as soon as the worker named that map. The pane now stays empty until that worker sends a preview.'
+date: '2026-12-09T03:29:15+11:00'
+tags:
+  - OpenYR
+  - Loading
+  - Skirmish
+draft: false
+icon: RefreshCw
+---
+
+Fresh Start in [OpenYR](https://github.com/johnnyhuy/openyr) already keeps the Skirmish preview the menu accepted. A saved load is supposed to wait for the preview its own worker prepares. The loading screen was still filling the pane from the cached thumbnail whenever the saved map name matched the map on screen.[^start]
+
+The compositor now uses that cache only when the load says to reuse the accepted preview. Fresh Start from the front menu still sets that flag. Restart and a saved load leave it unset, so the pane stays black until the active worker sends a preview, including when the names match. The worker can report the map name before the picture is ready. A preview that arrives after Cancel is still discarded, and the active map changes only when the load succeeds.[^preview]
+
+```mermaid
+flowchart TD
+  A["Battle load"] --> B{"Reuse the accepted preview?"}
+  B -->|Yes| C["Keep the Skirmish thumbnail"]
+  B -->|No| D["Leave the pane empty"]
+  D --> E["Show the preview this worker sends"]
+```
+
+<Image
+  src="/images/devlog/saved-load-stale.webp"
+  alt="Authored Linux loading screen labelled same-map. The preview pane shows a dark cached thumbnail while the progress bar is empty."
+  width={800}
+  height={600}
+/>
+
+_Before the change. The saved map matches the Skirmish map, so the cached thumbnail is already on screen. Authored Linux fixture, not a retail match._
+
+<Image
+  src="/images/devlog/saved-load-waiting.webp"
+  alt="The same authored loading screen with a black preview pane. The progress bar is still empty and the map label reads same-map."
+  width={800}
+  height={600}
+/>
+
+_After the change, once the worker has named the map and before its preview arrives. The pane stays black._
+
+<Image
+  src="/images/devlog/saved-load-preview.webp"
+  alt="The same loading screen after the worker preview arrives. The pane shows a grey diamond on black, and the progress bar has advanced."
+  width={800}
+  height={600}
+/>
+
+_The worker's own preview. The progress bar has moved. This is a generated fixture on Linux, not a physical Mac._[^frames]
+
+The controlled test paints a cached red pixel and expects black for both a same-name save and a different map, then the worker's blue preview. A late image after Cancel is dropped. The required test on the merge passed. The pull request records 919 passed and 4 ignored on the branch that prepared this change. Broader Skirmish menu work is still open.[^ci]
+
+[^start]: [Fresh Start keeps the accepted preview](https://johnnyhuy.com/devlog/openyr-skirmish-start-preview).
+
+[^preview]: [The loading pane reuses a thumbnail only when the load asks for it](https://github.com/johnnyhuy/openyr/blob/b18e8f0bd34ae0a7b78a604cc97964d20939a838/crates/yr-app/src/main.rs).
+
+[^frames]: [Linux frames of the same-map save](https://github.com/johnnyhuy/openyr/blob/1ceff654967a066d979d51a7723a122d888d933f/proof/saved-preview/after-worker.png).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48110051923), [the saved-load preview](https://github.com/johnnyhuy/openyr/pull/766), and [the remaining Skirmish menu work](https://github.com/johnnyhuy/openyr/issues/96).

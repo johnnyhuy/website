@@ -23,10 +23,10 @@ flowchart TD
   D -->|Yes| F["Index the thread and queue it"]
 ```
 
-The new cases failed on the old listener, which fetched thread context instead of replying, and passed after the change. They are offline fixtures. I have not exercised live Slack or Socket Mode. The required checks on the merge passed. Indexing later pages of a thread is still an open change.[^ci]
+The new cases failed on the old listener, which fetched thread context instead of replying, and passed after the change. They are offline fixtures. I have not exercised live Slack or Socket Mode. The required checks on the merge passed. Later pages of the same thread are indexed separately.[^ci]
 
 [^earlier]: [A trailing mention used to empty the question](https://johnnyhuy.com/devlog/wingman-slack-mention-text).
 
 [^prompt]: [Ask when the mention leaves no question](https://github.com/echohello-dev/wingman/blob/7eef8dfd16c3ad7eb6947fdc2da0dbe542090bb1/backend/app/slack_bot.py).
 
-[^ci]: [Checks on the merge](https://github.com/echohello-dev/wingman/actions/runs/48001079940), [the empty-mention prompt](https://github.com/echohello-dev/wingman/pull/123), and [later thread pages, still open](https://github.com/echohello-dev/wingman/pull/126).
+[^ci]: [Checks on the merge](https://github.com/echohello-dev/wingman/actions/runs/48001079940), [the empty-mention prompt](https://github.com/echohello-dev/wingman/pull/123), and [later thread pages](https://johnnyhuy.com/devlog/wingman-thread-reply-pages).
