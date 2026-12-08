@@ -1,0 +1,30 @@
+---
+title: 'The Map Caption Follows Free For All'
+summary: 'OpenYR Skirmish left the preview caption on Battle after Free For All was turned on. The caption and the checkbox now share one label, and turning the mode off restores Battle.'
+date: '2026-12-08T23:28:08+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Menus
+draft: false
+icon: Users
+---
+
+The Free For All checkbox in [OpenYR](https://github.com/johnnyhuy/openyr) already changed who was seated. The line under the map preview stayed on Battle. The checkbox and that line now use the same `GUI:FreeForAll` label, which falls back to "Free For All". Turning the mode off uses `GUI:Battle`, which falls back to "Battle". The map title stays on the line below.[^caption]
+
+<Image
+  src="/images/devlog/skirmish-mode-caption.webp"
+  alt="Authored Skirmish setup on a dark panel. Free For All is checked. Under the map preview the caption reads Free For All, then the map title Triangle. Three player rows are listed."
+  width={792}
+  height={586}
+/>
+
+_Authored Linux menu on the Triangle map. The caption matches the checkbox. This is the native setup, not a retail match._[^proof]
+
+The test compares the full mask for Battle, Free For All, and the return to Battle. It failed on the parent build and passed after the change. The required test on the merge passed. The two full-window frames of this map differ in that caption line. Broader Skirmish menu work is still open.[^ci]
+
+[^caption]: [The caption uses the active mode label](https://github.com/johnnyhuy/openyr/blob/f093fed0cf860fd168194e9e4cd64afd0b7481c8/crates/yr-app/src/frontend/setup.rs).
+
+[^proof]: [Linux frames of the Triangle caption](https://github.com/johnnyhuy/openyr/blob/b2429a72534763e9f1d3c46eb75956a5b48b3b8d/proof/mode-caption/fixed-free-for-all.png).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48062946855), [the caption change](https://github.com/johnnyhuy/openyr/pull/761), and [the remaining Skirmish menu work](https://github.com/johnnyhuy/openyr/issues/96).

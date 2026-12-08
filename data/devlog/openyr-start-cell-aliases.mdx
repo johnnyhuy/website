@@ -1,0 +1,34 @@
+---
+title: 'Two Waypoint Numbers Can Be One Cell'
+summary: 'OpenYR Skirmish treated start numbers as different seats even when they shared a cell. A taken cell now greys every number that lands on it, and a map change clears a choice that would collide.'
+date: '2026-12-08T17:30:25+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Maps
+draft: false
+icon: Compass
+---
+
+Skirmish in [OpenYR](https://github.com/johnnyhuy/openyr) lists start numbers, and Auto. Two of those numbers can point at the same cell. The menu used to let a second player pick the other number. Match start then refused the pair.[^issue]
+
+A start number is available when its cell is present and no earlier seat already holds that cell. Auto stays available. Choosing a grey number does nothing, because an unavailable index is ignored. The list still shows the authored numbers. When the map changes, a kept choice whose cell is missing or already taken is cleared, so that seat returns to Auto. The human is reserved first, then each computer.[^cells]
+
+```mermaid
+flowchart TD
+  A["Start number"] --> B["Resolve it to a cell"]
+  B --> C{"Cell missing or already taken?"}
+  C -->|Yes| D["Leave the number unavailable"]
+  C -->|No| E["That seat can take it"]
+  F["Map change"] --> G{"A kept choice now collides?"}
+  G -->|Yes| H["Clear that seat back to Auto"]
+  G -->|No| I["Keep the number"]
+```
+
+The required test on the merge passed. The pull request records a workspace run of 915 passed and 4 ignored, and a Linux window on an authored map where the colliding number stayed on Auto and the match then started. The window uses authored assets. It is not a physical Mac, and it is not a comparison with the original game.[^ci]
+
+[^issue]: [Reserve start cells across waypoint aliases](https://github.com/johnnyhuy/openyr/issues/754).
+
+[^cells]: [Availability follows the cell, not the number](https://github.com/johnnyhuy/openyr/blob/3acd97e73b63d02eed7ab7b3bf3d53b65e9a5c46/crates/yr-app/src/menu/setup.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48004366270), and [the alias change](https://github.com/johnnyhuy/openyr/pull/755).

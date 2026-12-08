@@ -1,0 +1,31 @@
+---
+title: 'Sprite Prep Stops Between Art Checks'
+summary: 'After the simulation grid, an OpenYR menu cancel can stop sprite-bank preparation between map structures, infantry sequences and map-unit types. A cancelled bank is discarded.'
+date: '2026-12-08T21:28:42+11:00'
+tags:
+  - OpenYR
+  - Loading
+  - Art
+draft: false
+icon: Package
+---
+
+The grid cancel stops before the match background. Artwork was the next stretch that still ran to the end. [OpenYR](https://github.com/johnnyhuy/openyr) now opens the live sprite bank with the same cancel signal.[^issue]
+
+The bank checks before the install is opened, after the map is read, between map structures, between infantry types, and between map-unit kinds, then once more before the bank is returned. A file read inside one of those steps can finish before the next check. If the load has been cancelled, the worker returns an error and does not keep that bank. The marker fallback is only considered when the load is still going.[^bank]
+
+```mermaid
+flowchart TD
+  A["Artwork stage"] --> B["Open the sprite bank"]
+  B --> C{"Cancel between art checks?"}
+  C -->|Yes| D["Discard the bank"]
+  C -->|No| E["Keep the bank for the match"]
+```
+
+The required test on the merge passed. The pull request records a workspace run of 917 passed and 4 ignored. A separate Linux window on an authored 200 by 200 map returned to the same Skirmish preview on Escape, and the next Start reached a running match. This is the artwork stage after the grid cancel. It is not a physical Mac, and it is not the original game.[^ci]
+
+[^issue]: [Cancel sprite preparation during menu loads](https://github.com/johnnyhuy/openyr/issues/758).
+
+[^bank]: [Checks between structures, sequences and unit types](https://github.com/johnnyhuy/openyr/blob/46c1b6e5d0b64563068de518e9d2e62fb1796384/crates/yr-render/src/sprites.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48042520705), and [the sprite cancel](https://github.com/johnnyhuy/openyr/pull/759).

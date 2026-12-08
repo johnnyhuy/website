@@ -1,0 +1,31 @@
+---
+title: 'Simulation Terrain Can Stop Mid-Grid'
+summary: 'Cancelling an OpenYR menu load now checks in while the simulation grid is built, every 256 tiles and every 256 overlays, before the match background is painted.'
+date: '2026-12-08T19:26:31+11:00'
+tags:
+  - OpenYR
+  - Loading
+  - Simulation
+draft: false
+icon: RefreshCw
+---
+
+Menu cancel in [OpenYR](https://github.com/johnnyhuy/openyr) already stopped the worker while it was painting the match picture. The simulation grid was still built to the end first. A retry waited on a terrain grid the cancelled load was going to throw away.[^earlier]
+
+Grid preparation now checks the same signal every 256 tiles and every 256 overlay cells, then once more before the grid is returned. A hit returns an error and no partial grid. A template read that is already in flight can finish before the next check. Fresh starts and saved loads both pass that callback in, and the match background is painted only after the grid exists. The worker keeps its slot until the cancelled job stops. The retry is another request on the same path.[^grid]
+
+```mermaid
+flowchart TD
+  A["Menu load"] --> B["Build the simulation grid"]
+  B --> C{"Cancel on a tile or overlay batch?"}
+  C -->|Yes| D["Drop the grid"]
+  C -->|No| E["Paint the match background"]
+```
+
+The required test on the merge passed. The pull request records a workspace run of 916 passed and 4 ignored. A separate Linux window on an authored 200 by 200 map returned to the same Skirmish preview on Escape, and the next Start reached a running match. That window is not a physical Mac, and it is not the original game.[^ci]
+
+[^earlier]: [Cancel during the painted raster](https://johnnyhuy.com/devlog/openyr-cancelling-terrain-renders).
+
+[^grid]: [Tile and overlay batches can stop](https://github.com/johnnyhuy/openyr/blob/b1ac328612e60b6fd369c6ba5a16a627e201e439/crates/yr-render/src/lib.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/48022363904), and [the grid cancel](https://github.com/johnnyhuy/openyr/pull/757).

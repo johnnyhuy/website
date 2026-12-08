@@ -1,0 +1,28 @@
+---
+title: 'A New Pairing Needs a Live Invitation'
+summary: 'Supaplane still parses a v2 connection offer that has no invitation, so existing URLs keep working. Starting a new pairing rejects a missing invitation and one that has already expired.'
+date: '2026-12-08T16:42:18+11:00'
+tags:
+  - Supaplane
+  - Pairing
+  - Protocol
+draft: false
+icon: Workflow
+---
+
+A v2 connection offer in [Supaplane](https://github.com/supaplane/supaplane) can still be parsed when `invitation` is absent. That keeps an existing offer URL valid. Starting a new pairing goes through a separate check. It rejects a missing invitation. It also rejects an invitation whose `expiresAt` is less than or equal to the caller clock. A later expiry is accepted.[^gate]
+
+```mermaid
+flowchart TD
+  A["Parsed v2 offer"] --> B{"Invitation present?"}
+  B -->|No| C["Reject the new pairing"]
+  B -->|Yes| D{"expiresAt after the caller clock?"}
+  D -->|No| C
+  D -->|Yes| E["Allow the new pairing"]
+```
+
+Using an invitation once, and the relay session after acceptance, stay outside this check. The check does not choose the session cipher. The new cases cover a round trip with an invitation, a missing invitation, an expired invitation, and one that is still valid. Vitest on the merge passed.[^ci]
+
+[^gate]: [Parse stays loose, and a new pairing requires a live invitation](https://github.com/supaplane/supaplane/blob/d83fb8db68d3bfa6b1a52c51d1adfd6e4b5318a3/packages/protocol/src/connection-offer.ts).
+
+[^ci]: [Vitest on the merge](https://github.com/supaplane/supaplane/actions/runs/47997590438), and [the invitation gate](https://github.com/supaplane/supaplane/pull/188).

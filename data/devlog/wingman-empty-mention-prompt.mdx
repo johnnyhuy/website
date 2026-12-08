@@ -1,0 +1,32 @@
+---
+title: 'An Empty Mention Asks for a Question'
+summary: 'Wingman queued a Slack mention that had no question left after the bot token was removed. It now asks for a question in that thread and skips retrieval.'
+date: '2026-12-08T13:21:26+11:00'
+tags:
+  - Wingman
+  - Slack
+  - Routing
+draft: false
+icon: MessageCircle
+---
+
+[Wingman](https://github.com/echohello-dev/wingman) already keeps the words around a channel mention. A mention that leaves nothing still went to the queue.[^earlier]
+
+The listener stores the incoming message, removes only the bot mention, and strips the result. When nothing remains, it posts "How can I help you? Please provide a question." in the thread the event already belongs to, or as a reply on the mention when it has no thread. It returns before thread retrieval, indexing and answer submission. A slash command with no text already used that same prompt.[^prompt]
+
+```mermaid
+flowchart TD
+  A["Channel mention"] --> B["Store the incoming message"]
+  B --> C["Remove only the bot mention"]
+  C --> D{"Any text left?"}
+  D -->|No| E["Ask for a question in that thread"]
+  D -->|Yes| F["Index the thread and queue it"]
+```
+
+The new cases failed on the old listener, which fetched thread context instead of replying, and passed after the change. They are offline fixtures. I have not exercised live Slack or Socket Mode. The required checks on the merge passed. Indexing later pages of a thread is still an open change.[^ci]
+
+[^earlier]: [A trailing mention used to empty the question](https://johnnyhuy.com/devlog/wingman-slack-mention-text).
+
+[^prompt]: [Ask when the mention leaves no question](https://github.com/echohello-dev/wingman/blob/7eef8dfd16c3ad7eb6947fdc2da0dbe542090bb1/backend/app/slack_bot.py).
+
+[^ci]: [Checks on the merge](https://github.com/echohello-dev/wingman/actions/runs/48001079940), [the empty-mention prompt](https://github.com/echohello-dev/wingman/pull/123), and [later thread pages, still open](https://github.com/echohello-dev/wingman/pull/126).
