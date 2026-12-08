@@ -1,0 +1,31 @@
+---
+title: 'A Trailing Mention Emptied the Question'
+summary: 'Wingman kept only the text after the first greater-than in a Slack mention. A question written before the bot mention was queued empty. It now removes the bot mention and leaves the rest.'
+date: '2026-12-08T09:21:24+11:00'
+tags:
+  - Wingman
+  - Slack
+  - Routing
+draft: false
+icon: MessageCircle
+---
+
+[Wingman](https://github.com/echohello-dev/wingman) queues a channel mention by reading the Slack event text. The listener kept whatever followed the first `>`. A leading mention still left the question. A trailing mention left nothing, because the question sat before that character. An inline mention dropped the words in front of it. A Slack link and another user's mention also contain `>`, so those were cut at the first one too.[^issue]
+
+When the bot user id is present, the handler now removes only that mention. A mention with spaces on both sides becomes one space, then any remaining copy of the same token is removed. Other mentions and links stay. If the event has no bot user id, the text is queued unchanged.[^fix]
+
+```mermaid
+flowchart TD
+  A["Mention text"] --> B{"Bot user id present?"}
+  B -->|No| C["Queue the original text"]
+  B -->|Yes| D["Remove only that mention"]
+  D --> E["Queue what remains"]
+```
+
+The new cases failed on the old split and passed after the change. They are offline listener fixtures. I have not exercised live Slack or Socket Mode. A mention that leaves no question still goes to the queue. Asking for a question in that case is still open.[^empty]
+
+[^issue]: [Keep the question around the Wingman mention](https://github.com/echohello-dev/wingman/issues/120).
+
+[^fix]: [Remove the bot mention instead of splitting on the first greater-than](https://github.com/echohello-dev/wingman/pull/121).
+
+[^empty]: [An empty mention still needs a prompt](https://github.com/echohello-dev/wingman/issues/122).
