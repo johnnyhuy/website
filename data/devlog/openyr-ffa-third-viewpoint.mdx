@@ -1,0 +1,32 @@
+---
+title: 'The Third Player Gets a Viewpoint'
+summary: 'OpenYR simulation saves were version 5, with sight for two players. A third participant now has current and remembered terrain in a version 6 snapshot. Older two-viewpoint saves keep their bytes.'
+date: '2026-12-08T11:29:10+11:00'
+tags:
+  - OpenYR
+  - Exploration
+  - Saves
+draft: false
+icon: Compass
+---
+
+Two-player exploration in [OpenYR](https://github.com/johnnyhuy/openyr) already stored current and remembered terrain for the human and one computer. A third owner had no layer, so that player's initial sight was missing. The simulation can now keep a third viewpoint for the two configured computer owners.[^issue]
+
+The snapshot version follows that state. No exploration stays version 4. Two viewpoints stay version 5. A third viewpoint writes version 6: the two computer owner ids in ascending order, and a third pair of bitsets. The existing player array is still the human and the first computer. Those ids have to be distinct, and they cannot be the human or neutral. The new ids and the third layer join the state hash. The same length, subset and padding checks apply to all three layers. A version 5 save keeps its original bytes, setup key and hash.[^save]
+
+```mermaid
+flowchart TD
+  A["Exploration state"] --> B{"How many viewpoints?"}
+  B -->|None| C["Version 4"]
+  B -->|Two| D["Version 5"]
+  D --> E["Old bytes stay"]
+  B -->|Three| F["Version 6"]
+```
+
+The hosted test on the merge passed. This is the simulation record. It does not calibrate the original radar, and it does not add a participant field to the app envelope.[^ci]
+
+[^issue]: [A third exploration viewpoint](https://github.com/johnnyhuy/openyr/pull/749).
+
+[^save]: [Version 6 only when the third viewpoint exists](https://github.com/johnnyhuy/openyr/blob/00b603f1af1d99f7f37807547f502e580c207a41/crates/yr-sim/src/save.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/47955480017).

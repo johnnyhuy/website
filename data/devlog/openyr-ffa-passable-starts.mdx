@@ -1,0 +1,34 @@
+---
+title: 'Free For All Waits for Three Passable Starts'
+summary: 'Skirmish offered Free For All once a map had three distinct waypoints. A waypoint off the terrain or on blocking ground still counted. The menu now uses the same tracked passability check as match start.'
+date: '2026-12-08T15:33:06+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Maps
+draft: false
+icon: Compass
+---
+
+Match start in [OpenYR](https://github.com/johnnyhuy/openyr) already refused a free-for-all cell that tracked units cannot enter. The Skirmish offer did not. It counted distinct authored waypoints, so a duplicate, a cell off the map, or a cell under blocking ground could still turn the mode on. The loader then failed when the match actually started.[^issue]
+
+The preview now asks for three distinct cells first. If the gameplay terrain cannot load, Free For All stays off and the map thumbnail still loads. When the terrain does load, each cell has to be passable to a tracked unit, including overlays that block that movement. Three such cells enable the mode. Fewer than that leave it off. Preview markers, and a two-player start, still use the authored waypoint positions rather than the filtered cells.[^gate]
+
+```mermaid
+flowchart TD
+  A["Map waypoints"] --> B{"Three distinct cells?"}
+  B -->|No| C["Free For All stays off"]
+  B -->|Yes| D{"Terrain loads?"}
+  D -->|No| C
+  D -->|Yes| E{"Three cells passable to tracked units?"}
+  E -->|Yes| F["Offer Free For All"]
+  E -->|No| C
+```
+
+The hosted test on the merge passed. The same check covers a map that still starts, saves and reloads with both computers, and an existing two-player save that reloads byte for byte. The run used authored assets. It was not a physical Mac, and it was not a comparison with the original game. The rest of the Skirmish menu stays open.[^ci]
+
+[^issue]: [Gate the offer on playable start cells](https://github.com/johnnyhuy/openyr/issues/752).
+
+[^gate]: [The menu uses the tracked passability check](https://github.com/johnnyhuy/openyr/blob/50a4a94fc1a7904e5b5a52292c330c25dea10f6b/crates/yr-app/src/frontend.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/47989063891).

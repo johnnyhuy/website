@@ -1,0 +1,30 @@
+---
+title: 'Skirmish Can Seat a Second Computer'
+summary: 'OpenYR Skirmish opens a third participant when the map has three distinct starts. The box reuses the normal match loader. A later change stopped counting impassable cells toward that offer.'
+date: '2026-12-08T13:29:02+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Menus
+draft: false
+icon: Users
+---
+
+The free-for-all flag already existed on the command line. The Skirmish screen in [OpenYR](https://github.com/johnnyhuy/openyr) still offered one computer. It now enables Free For All when the accepted map has at least three distinct start cells. Turning it on adds the second computer. Turning it off clears that seat. Mouse and keyboard setup, both computer economies, save and reload, and victory after both rivals fall go through the normal match loader.[^menu]
+
+<Image
+  src="/images/devlog/skirmish-ffa-setup.webp"
+  alt="Authored Skirmish setup on a dark panel. Free For All is checked. The player list shows Commander, Computer and Computer 2, each on the America side, with yellow, red and grey colours. The map name is Triangle. The status line says three-player free-for-all."
+  width={816}
+  height={616}
+/>
+
+_Authored Linux menu on the Triangle map. The third row is the second computer. This is the native setup, not a retail match._[^proof]
+
+That first menu counted distinct waypoint cells, including a cell a unit cannot enter. The offer was narrowed to passable cells after this. Broader menu work is still open.[^later]
+
+[^menu]: [Open the third participant from Skirmish](https://github.com/johnnyhuy/openyr/pull/751).
+
+[^proof]: [Triangle setup in the Linux window](https://github.com/johnnyhuy/openyr/blob/e6fecd4b7619965fd12ed1e01bf38e2fd5ebe3b5/proof/skirmish-free-for-all/configured.png).
+
+[^later]: [Passable starts gate the same offer](https://github.com/johnnyhuy/openyr/pull/753), and [the remaining Skirmish menu work](https://github.com/johnnyhuy/openyr/issues/96).

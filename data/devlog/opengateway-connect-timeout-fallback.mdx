@@ -1,0 +1,34 @@
+---
+title: 'A Connect Timeout Is Not a Connect Error'
+summary: 'OpenGateway missed connect timeouts because httpx 0.28 does not subclass them from ConnectError. The shared classifier now treats timeouts and read or write failures as retryable, and still ignores a close after the response.'
+date: '2026-12-08T08:56:53+11:00'
+tags:
+  - OpenGateway
+  - HTTP
+  - Providers
+draft: false
+icon: Workflow
+---
+
+The provider fallback in [OpenGateway](https://github.com/echohello-dev/opengateway) already switched once on a connect error. A connect timeout never took that path. httpx 0.28, the version this repo pins, makes `ConnectTimeout` a `TimeoutException` only. It is not a `ConnectError`. `ReadError` and `WriteError` sit under `NetworkError` in the same way, beside `ConnectError` rather than under it.[^httpx]
+
+The shared check now accepts `ConnectError`, `ReadError`, `WriteError`, `TimeoutException`, `RemoteProtocolError` and Python's `ConnectionError`. `TimeoutException` covers connect, read, write and pool timeouts, so the connect timeout falls back with the others. `CloseError` stays out. It can fire while a connection is released after the response has already arrived. A local protocol error, a decode error and an unsupported protocol stay out too.[^classifier]
+
+```mermaid
+flowchart TD
+  A["Provider error"] --> B{"HTTP status error?"}
+  B -->|Yes| C{"5xx or 429?"}
+  C -->|Yes| D["Try the fallback once"]
+  C -->|No| E["Stay on the primary"]
+  B -->|No| F{"Timeout, connect, read, or write?"}
+  F -->|Yes| D
+  F -->|No| E
+```
+
+The chat test raises `ConnectTimeout` from the primary and expects the fallback module to answer. Nothing here calls a live provider. Python 3.11, 3.12 and 3.13 passed on the merge, on both macOS and Ubuntu. This is the class gap under the fallback the FastAPI server already calls. It is not a new route.[^tests]
+
+[^httpx]: [httpx exception hierarchy](https://www.python-httpx.org/exceptions/).
+
+[^classifier]: [Retryable errors include timeouts and read or write failures](https://github.com/echohello-dev/opengateway/blob/bdb5f368bfb7132667e398eae893df352e2b3cd6/opengateway/mojo_bridge/routing.py).
+
+[^tests]: [Connect-timeout fallback and the merge checks](https://github.com/echohello-dev/opengateway/pull/64).

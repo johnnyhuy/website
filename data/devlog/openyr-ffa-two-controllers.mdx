@@ -1,0 +1,31 @@
+---
+title: 'Two Computers Keep the Old Save Shape'
+summary: 'OpenYR can run two computer controllers in a free-for-all. A single opponent is still the original object, so those saves keep their bytes. A pair is stored in owner order and either computer counts as a rival.'
+date: '2026-12-08T09:30:17+11:00'
+tags:
+  - OpenYR
+  - Simulation
+  - Saves
+draft: false
+icon: Users
+---
+
+A skirmish computer in [OpenYR](https://github.com/johnnyhuy/openyr) was one controller whose rival was the human. A local free-for-all needs a second computer with its own production, without changing the saves that still have one opponent.[^issue]
+
+One controller is still a JSON object. Two controllers are a two-element array, sorted by owner. The pair is rejected unless the owners are distinct computers and each recorded opponent is the human. On each step a controller treats that opponent, or the other computer, as a rival. A nearer neutral is not one. The array length and both controller states enter the state hash. A single-opponent snapshot keeps the old object, setup key and hash.[^save]
+
+```mermaid
+flowchart TD
+  A["Computer players"] --> B{"One controller or two?"}
+  B -->|One| C["Keep the old object encoding"]
+  B -->|Two| D["Store them in owner order"]
+  D --> E["Either computer is a rival"]
+```
+
+The hosted test on the merge passed. It is an authored simulation, not a comparison with the original game, and not a physical Mac. Seating those two computers in a match came next.[^ci]
+
+[^issue]: [A local free-for-all against two computers](https://github.com/johnnyhuy/openyr/issues/695).
+
+[^save]: [Controller pair and the single-opponent encoding](https://github.com/johnnyhuy/openyr/blob/4d521bfc1c567fec8f39ba41d5be407358076395/crates/yr-sim/src/ai.rs).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/47937174759).

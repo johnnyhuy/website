@@ -1,0 +1,32 @@
+---
+title: 'Beating One Computer Is Not the Match'
+summary: 'OpenYR can start a human and two computers with --free-for-all. The match stays open after the first computer is gone. It is won only when neither computer has anything left.'
+date: '2026-12-08T11:45:05+11:00'
+tags:
+  - OpenYR
+  - Skirmish
+  - Simulation
+draft: false
+icon: Wrench
+---
+
+The two computer controllers could already share a simulation. Starting a match still meant one human and one computer. `--free-for-all` now places both computers on the map, at distinct cells a tracked unit can enter. Each has its own credits. A chosen start that is missing or impassable is refused, and two players cannot be given the same cell.[^start]
+
+After each tick the match looks at who still owns a unit or a building. With short game on, only buildings count. The player loses when that ownership is gone. The opposition is the first computer, or either computer when the second one is configured. Beating the first computer leaves the match ongoing. The win is recorded when the player is still alive and neither computer has anything left.[^outcome]
+
+```mermaid
+flowchart TD
+  A["After a tick"] --> B{"Player still owns something?"}
+  B -->|No| C["Lost"]
+  B -->|Yes| D{"Either computer still owns something?"}
+  D -->|Yes| E["Ongoing"]
+  D -->|No| F["Won"]
+```
+
+The hosted test saves that three-player match and reads the same bytes back. It also checks the ongoing result after the first computer falls and the win after the second. A two-player save written by the parent build was loaded with this one and stayed byte-identical. That parent comparison was recorded on the pull request, separate from the hosted job. This is not a comparison with the original game.[^ci]
+
+[^start]: [Three distinct passable starts](https://github.com/johnnyhuy/openyr/blob/a0f8eb841f5d6c331b3c24c8fef8973d2e2edc70/crates/yr-app/src/session.rs).
+
+[^outcome]: [Either computer keeps the match going](https://github.com/johnnyhuy/openyr/pull/750).
+
+[^ci]: [Required test on the merge](https://github.com/johnnyhuy/openyr/actions/runs/47958439368).
