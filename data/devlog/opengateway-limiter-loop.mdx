@@ -1,0 +1,19 @@
+---
+title: 'Why I Made the Fake Rate Limiter Say No'
+summary: 'OpenGateway could let a request through without ever running the Redis check. A fake that always allowed requests would have passed either way.'
+date: '2027-01-02T03:22:55+11:00'
+tags:
+  - OpenGateway
+  - Python
+  - Testing
+draft: false
+icon: Workflow
+---
+
+For the [OpenGateway regression test](https://github.com/echohello-dev/opengateway/blob/aeaa6a2755adb3521e5985b1846f7bf2cb350d09/tests/test_storage_in_event_loop.py#L49-L58), I made the async Redis check return `False` every time. Then I called the rate limiter from inside a running event loop, the way FastAPI does.
+
+The trick is that OpenGateway [lets the request through by default](https://github.com/echohello-dev/opengateway/blob/aeaa6a2755adb3521e5985b1846f7bf2cb350d09/opengateway/mojo_bridge/ratelimit.py#L100-L131) if the check raises an exception. The synchronous wrapper called `asyncio.run()` on a thread that already had a loop running. That raised before the fake even got a say.
+
+If I'd made the fake return `True`, I'd get a green test whether the check ran or crashed.
+
+I [switched both the request and token limits](https://github.com/echohello-dev/opengateway/pull/154) to our existing [run_sync helper](https://github.com/echohello-dev/opengateway/blob/aeaa6a2755adb3521e5985b1846f7bf2cb350d09/opengateway/async_utils.py#L50-L65). When the caller already has a loop, the helper runs the coroutine on a separate thread and waits for the result. Both tests now have to get a no back through the wrapper.
