@@ -1,0 +1,24 @@
+---
+title: 'Who Gets the Ore Purifier Bonus?'
+summary: 'Capturing an Ore Purifier changes what the next load pays for both players. Checking only the new owner misses half the test.'
+date: '2027-01-02T03:32:24+11:00'
+tags:
+  - OpenYR
+  - Simulation
+  - Testing
+draft: false
+icon: Compass
+---
+
+In my [OpenYR patch](https://github.com/johnnyhuy/openyr/pull/1871), I gave myself two Ore Purifiers and my opponent one in a test. Then I sent an engineer to capture theirs.
+
+I kept the load at 500 credits and set the bonus to 25% per building. Each purifier was worth another 125 credits per delivery. Here's what the [refinery test](https://github.com/johnnyhuy/openyr/blob/27bfc6632c9295d813403c5390f0c2d43dc2937a/crates/yr-sim/src/harvest/refinery_tests.rs#L966-L1061) checks.
+
+| Player   | Before capture | After capture |
+| -------- | -------------: | ------------: |
+| Me       |            750 |           875 |
+| Opponent |            625 |           500 |
+
+The 875 alone would pass even if we were both still getting paid for the same building.
+
+The [payout calculation](https://github.com/johnnyhuy/openyr/blob/27bfc6632c9295d813403c5390f0c2d43dc2937a/crates/yr-sim/src/harvest.rs#L91-L115) counts the live purifiers the player owns when the truck unloads. Once the building changes hands, there's no separate bonus for the capture code to transfer.
