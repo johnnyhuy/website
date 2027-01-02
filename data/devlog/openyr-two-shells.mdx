@@ -1,0 +1,24 @@
+---
+title: 'Two Shells Hit the Same Wall on the Same Tick'
+summary: 'Checking that the wall came down in OpenYR would miss a bug. I had to count the shells still in the air.'
+date: '2027-01-02T16:03:25+11:00'
+tags:
+  - OpenYR
+  - Rust
+  - Game Development
+draft: false
+icon: Workflow
+---
+
+I wanted to know what happens in [OpenYR](https://github.com/johnnyhuy/openyr/pull/1896) when two tanks shoot at a bloke behind a wall and either shell could knock it down.
+
+To get both shells to the wall on the same tick in [the test](https://github.com/johnnyhuy/openyr/blob/bb70e6f4ae0f946f87d4b4b0bf6c2a903a8d2e0e/crates/yr-sim/src/walls/tests/blocked.rs#L1625-L1695), I fire the second shot a tick later, one cell closer. I also blow up each tank as soon as it's fired so there's no chance of a third shot.
+
+| End of tick | Wall   | Shells in flight |
+| ----------- | ------ | ---------------- |
+| 3           | 100 HP | 2                |
+| 4           | Gone   | 1                |
+
+If I check both shells against the wall and then apply the damage, the wall comes down and eats both shots. A test that only checks the wall is gone would happily pass.
+
+So I [apply the hit straight away](https://github.com/johnnyhuy/openyr/blob/bb70e6f4ae0f946f87d4b4b0bf6c2a903a8d2e0e/crates/yr-sim/src/lib.rs#L3154-L3157). By the time I check the next shell there's a gap. I let the test run another ten ticks to check the bloke on the other side actually cops it.
