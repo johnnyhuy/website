@@ -125,3 +125,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2027-01-02 | Devlog publication | Added a note on testing OpenGateway’s rate limiter inside a running event loop. | opengateway-limiter-loop |
 | 2027-01-02 | Devlog publication | Added a note on decoding model allow lists from Postgres in OpenGateway. | opengateway-model-list |
 | 2027-01-02 | Devlog publication | Added a note on testing two shells reaching a wall on the same tick in OpenYR. | openyr-two-shells |
+| 2027-01-02 | Devlog publication | Added a note on testing where a Boomer aims its second missile in OpenYR. | openyr-boomer-aim |

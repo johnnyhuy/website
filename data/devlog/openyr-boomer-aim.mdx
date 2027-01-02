@@ -1,0 +1,21 @@
+---
+title: 'Where Does the Second Missile Go?'
+summary: 'A Boomer fires twice in OpenYR. Moving the target between shots catches a bug that a single missile test would miss.'
+date: '2027-01-02T20:23:00+11:00'
+tags:
+  - OpenYR
+  - Rust
+  - Game Development
+draft: false
+icon: Workflow
+---
+
+I changed [OpenYR](https://github.com/johnnyhuy/openyr/pull/1903) so a V3 missile heads for the cell its target was in when it launched. Drive away in time and it'll land where you used to be.
+
+The Boomer submarine does the same thing, except it fires twice. Say I tell it to attack a unit in one spot and the unit moves between shots. If I save the coordinates when I give the order, both missiles head for the same spot.
+
+So in [the Boomer test](https://github.com/johnnyhuy/openyr/blob/6c5dd50ef480276d4feab7e96eb8a38f18969b7f/crates/yr-sim/src/launcher/impact_cells.rs#L308-L337) I fire the first missile at a unit in cell `(13, 5)`, then tell the unit to move to `(13, 14)`.
+
+I don't actually care if it gets there. When the second missile leaves the sub, I check the unit has left the first cell and the missile is aimed at the centre of whatever cell the unit's in by then.
+
+That first check matters. If the unit gets stuck, I could aim both missiles using the original order and the test would still pass.
