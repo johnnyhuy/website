@@ -1,0 +1,21 @@
+---
+title: 'Let the Robot Tank Out First'
+summary: 'How I check that a Robot Tank has cleared the War Factory before it switches off in OpenYR.'
+date: '2027-01-03T00:45:00+11:00'
+tags:
+  - OpenYR
+  - Rust
+  - Game Development
+draft: false
+icon: Workflow
+---
+
+I added a rule to [OpenYR](https://github.com/johnnyhuy/openyr/pull/1916) that stops a Robot Tank on land if you don't have a working Robot Control Center.
+
+What happens if you build one without a centre? I'd quite like it to get out of the War Factory first.
+
+In [the factory test](https://github.com/johnnyhuy/openyr/blob/86ad3c7b23e7bbe78c8efe93b4d13013466efce8/crates/yr-sim/src/hover/tests.rs#L1372-L1415) I give the player a power plant and a War Factory, then queue up a Robot Tank. Every tick that the tank's rolling out, I check it's still active. Once it's out, I give the simulation another tick and check the tank's switched off.
+
+There's a hole in that test if I just ask the tank whether it's finished rolling out. It could say yes a cell too early and all those checks would pass.
+
+So on the first tick the tank says it's out, I take the cell it's in and check it falls outside the rectangle the factory occupies.

@@ -126,3 +126,4 @@ This file is `.md`, not `.mdx`, so contentlayer does not pick it up as an entry.
 | 2027-01-02 | Devlog publication | Added a note on decoding model allow lists from Postgres in OpenGateway. | opengateway-model-list |
 | 2027-01-02 | Devlog publication | Added a note on testing two shells reaching a wall on the same tick in OpenYR. | openyr-two-shells |
 | 2027-01-02 | Devlog publication | Added a note on testing where a Boomer aims its second missile in OpenYR. | openyr-boomer-aim |
+| 2027-01-03 | Devlog publication | Added a note on checking that a Robot Tank clears the War Factory in OpenYR. | openyr-robot-tank-exit |
