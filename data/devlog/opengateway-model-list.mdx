@@ -1,0 +1,26 @@
+---
+title: 'My Model Allow List Was a List of Characters'
+summary: 'OpenGateway returned 403 for the one model I’d explicitly allowed. The clue was what Python made of the JSON text coming back from Postgres.'
+date: '2027-01-02T12:37:58+11:00'
+tags:
+  - OpenGateway
+  - PostgreSQL
+  - Python
+draft: false
+icon: Workflow
+---
+
+I gave an [OpenGateway](https://github.com/echohello-dev/opengateway/pull/159) virtual key access to one model, `local-writer`, then asked it to chat with `local-writer`. I got a 403.
+
+The Postgres column was JSONB. By the time the value got to my Python code, it was a string. Here's what I was doing to it:
+
+```python
+>>> list('["local-writer"]')
+['[', '"', 'l', 'o', 'c', 'a', 'l', '-', 'w', 'r', 'i', 't', 'e', 'r', '"', ']']
+```
+
+Good luck finding `local-writer` in there.
+
+I [switched to `json.loads()`](https://github.com/echohello-dev/opengateway/commit/9bb54a35fabd9ff0d739615e18eeb4a55158084e) for both the model list and the key's groups.
+
+I like the [three cases in the Postgres test](https://github.com/echohello-dev/opengateway/blob/e7e14d25676af79f266facdf3249ef915e137b93/tests/test_integration_postgres_redis.py#L159-L166). The request stays the same. An empty list gets a 403. A list containing only `other-model` gets a 403 too. Both would pass with the broken code. It's the 200 for `local-writer` that caught it.
